@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tombola",
+        "description": "Scegli dove annunciare i numeri.",
+        "data": {
+          "media_player": "Altoparlante",
+          "tts_entity": "Sintesi vocale"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Già configurata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni",
+        "data": {
+          "media_player": "Altoparlante",
+          "tts_entity": "Sintesi vocale",
+          "allow_remote": "Permetti di giocare anche fuori casa",
+          "base_url": "Indirizzo per il QR (facoltativo, es. http://192.168.1.10:8123)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "estrai": {
+        "name": "Estrai"
+      },
+      "ripeti": {
+        "name": "Ripeti"
+      },
+      "nuova_partita": {
+        "name": "Nuova partita"
+      }
+    },
+    "switch": {
+      "automatica": {
+        "name": "Estrazione automatica"
+      }
+    },
+    "number": {
+      "intervallo": {
+        "name": "Intervallo"
+      }
+    },
+    "sensor": {
+      "ultimo_numero": {
+        "name": "Ultimo numero"
+      },
+      "ultimo_premio": {
+        "name": "Ultimo premio"
+      }
+    }
+  },
+  "services": {
+    "draw": {
+      "name": "Estrai",
+      "description": "Estrae e annuncia un numero."
+    },
+    "repeat": {
+      "name": "Ripeti",
+      "description": "Ripete l'ultimo numero."
+    },
+    "new_game": {
+      "name": "Nuova partita",
+      "description": "Azzera e distribuisce nuove cartelle."
+    }
+  }
+}

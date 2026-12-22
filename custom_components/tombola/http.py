@@ -1,0 +1,123 @@
+"""Public pages for players and board, protected by the game code."""
+
+from __future__ import annotations
+
+import hmac
+import ipaddress
+from http import HTTPStatus
+from pathlib import Path
+from typing import Any
+
+from aiohttp import web
+
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.network import is_cloud_connection
+
+from .const import CONF_ALLOW_REMOTE, DOMAIN
+from .game import LEVELS, GameError
+from .manager import TombolaManager
+
+FRONTEND = Path(__file__).parent / "frontend"
+
+
+def _manager(hass: HomeAssistant, request: web.Request, code: Any) -> TombolaManager:
+    """Return the manager if this request may use the game."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        raise web.HTTPNotFound
+    manager: TombolaManager = entries[0].runtime_data
+    if not manager.options.get(CONF_ALLOW_REMOTE):
+        address = ipaddress.ip_address(request.remote or "0.0.0.0")
+        if is_cloud_connection(hass) or not (
+            address.is_private or address.is_loopback
+        ):
+            raise web.HTTPForbidden(text="Collegati al Wi-Fi di casa")
+    if not hmac.compare_digest(str(code).encode(), manager.game.code.encode()):
+        raise web.HTTPForbidden(text="Codice non valido: inquadra di nuovo il QR")
+    return manager
+
+
+class PageView(HomeAssistantView):
+    requires_auth = False
+    url = "/tombola/{page:(gioca|tabellone)}"
+    name = "tombola:page"
+
+    def __init__(self, pages: dict[str, str]) -> None:
+        self._pages = pages
+
+    async def get(self, request: web.Request, page: str) -> web.Response:
+        return web.Response(
+            text=self._pages[page],
+            content_type="text/html",
+            headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+        )
+
+
+class ApiView(HomeAssistantView):
+    requires_auth = False
+    url = "/api/tombola/{action}"
+    name = "api:tombola"
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
+
+    async def get(self, request: web.Request, action: str) -> web.Response:
+        manager = _manager(self._hass, request, request.query.get("c", ""))
+        if action == "qr":
+            return web.Response(
+                body=await manager.async_qr(), content_type="image/svg+xml"
+            )
+        if action != "state":
+            raise web.HTTPNotFound
+        game = manager.game
+        number = game.drawn[-1] if game.drawn else None
+        state = {
+            "round": game.round,
+            "drawn": game.drawn,
+            "meaning": manager.smorfia[number] if number else "",
+            "prizes": [{**p, "label": LEVELS[p["level"]]} for p in game.prizes],
+            "players": [p["name"] for p in game.players.values()],
+            "finished": game.finished,
+        }
+        token = request.query.get("t")
+        if token in game.players:
+            state["me"] = game.players[token]
+        return self.json(state, headers={"Cache-Control": "no-store"})
+
+    async def post(self, request: web.Request, action: str) -> web.Response:
+        # A JSON content type forces a CORS preflight for foreign web pages.
+        if request.content_type != "application/json":
+            raise web.HTTPUnsupportedMediaType
+        try:
+            body = await request.json()
+            manager = _manager(self._hass, request, body.get("c", ""))
+            game = manager.game
+            if action == "join":
+                token = game.join(str(body.get("name", "")), int(body.get("cards", 1)))
+                await manager.async_changed()
+                return self.json({"token": token})
+            if action == "mark":
+                game.mark(str(body.get("t")), int(body["card"]), int(body["number"]))
+                await manager.async_changed()
+                return self.json({})
+            if action == "claim":
+                return self.json(await manager.async_claim(str(body.get("t"))))
+        except GameError as err:
+            return self.json_message(str(err), HTTPStatus.CONFLICT)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return self.json_message("Richiesta non valida", HTTPStatus.BAD_REQUEST)
+        raise web.HTTPNotFound
+
+
+def _read_pages() -> dict[str, str]:
+    return {
+        name: (FRONTEND / f"{name}.html").read_text(encoding="utf-8")
+        for name in ("gioca", "tabellone")
+    }
+
+
+async def async_register_views(hass: HomeAssistant) -> None:
+    pages = await hass.async_add_executor_job(_read_pages)
+    hass.http.register_view(PageView(pages))
+    hass.http.register_view(ApiView(hass))

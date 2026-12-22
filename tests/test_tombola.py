@@ -1,0 +1,106 @@
+"""End to end tests."""
+
+import asyncio
+
+import pytest
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_mock_service,
+)
+
+from custom_components.tombola.game import Game, GameError, make_card
+from custom_components.tombola.smorfia import SMORFIA
+
+
+@pytest.fixture(autouse=True)
+def enable(enable_custom_integrations):
+    yield
+
+
+def test_cards_and_smorfia():
+    assert len(SMORFIA) == 90 and SMORFIA[77] == "le gambe delle donne"
+    for _ in range(3000):
+        card = make_card()
+        assert [sum(map(bool, row)) for row in card] == [5, 5, 5]
+        for col, values in enumerate(zip(*card)):
+            numbers = [n for n in values if n]
+            assert numbers and numbers == sorted(numbers)
+            assert all(min(n // 10, 8) == col for n in numbers)
+
+
+def test_prizes():
+    game = Game()
+    a, b = game.join("Anna", 1), game.join("Bruno", 1)
+    with pytest.raises(GameError):
+        game.join("anna", 1)
+    row_a = [n for n in game.players[a]["cards"][0][0] if n]
+    row_b = [n for n in game.players[b]["cards"][0][0] if n]
+    with pytest.raises(GameError):
+        game.claim(a)
+    game.drawn = list(dict.fromkeys(row_a[:2] + row_b[:2]))
+    assert game.claim(a)["level"] >= 2
+    with pytest.raises(GameError):
+        game.claim(a)
+    game.drawn = list(dict.fromkeys(n for r in game.players[a]["cards"][0] for n in r if n))
+    assert game.claim(a)["level"] == 15 and game.finished
+    with pytest.raises(GameError):
+        game.draw()
+
+
+async def test_integration(hass, hass_client_no_auth, hass_storage):
+    speak = async_mock_service(hass, "tts", "speak")
+    hass.config.components.add("tts")
+    hass.config.internal_url = "http://192.168.1.10:8123"
+    entry = MockConfigEntry(
+        domain="tombola",
+        data={"media_player": "media_player.soggiorno", "tts_entity": "tts.cloud"},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    manager = entry.runtime_data
+    code = manager.game.code
+    client = await hass_client_no_auth()
+
+    assert (await client.get("/api/tombola/state?c=wrong")).status == 403
+    for page in ("gioca", "tabellone"):
+        assert (await client.get(f"/tombola/{page}")).status == 200
+    assert b"<svg" in await (await client.get(f"/api/tombola/qr?c={code}")).read()
+
+    reply = await client.post("/api/tombola/join", json={"c": code, "name": "Anna", "cards": 2})
+    token = (await reply.json())["token"]
+    number = manager.game.players[token]["cards"][0][0]
+    number = next(n for n in number if n)
+    reply = await client.post("/api/tombola/mark", json={"c": code, "t": token, "card": 0, "number": number})
+    assert reply.status == 200
+    reply = await client.post("/api/tombola/claim", json={"c": code, "t": token})
+    assert reply.status == 409
+    assert (await client.post("/api/tombola/join", json=[1])).status == 400
+
+    await hass.services.async_call("button", "press", {"entity_id": "button.tombola_estrai"}, blocking=True)
+    assert speak[-1].data["media_player_entity_id"] == "media_player.soggiorno"
+    assert str(manager.game.drawn[0]) in speak[-1].data["message"]
+    assert hass.states.get("sensor.tombola_ultimo_numero").state == str(manager.game.drawn[0])
+
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.tombola_automatica"}, blocking=True)
+    await asyncio.sleep(0.05)
+    assert len(manager.game.drawn) == 2
+    assert hass.states.get("switch.tombola_automatica").state == "on"
+    manager.game.drawn = [n for n in manager.game.players[token]["cards"][0][0] if n]
+    reply = await client.post("/api/tombola/claim", json={"c": code, "t": token})
+    assert reply.status == 200 and (await reply.json())["level"] == 5
+    await hass.async_block_till_done()
+    assert hass.states.get("switch.tombola_automatica").state == "off"
+    assert hass.states.get("sensor.tombola_ultimo_premio").state == "cinquina"
+
+    # Reload keeps the game.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.game.code == code and token in entry.runtime_data.game.players
+
+    await hass.services.async_call("tombola", "new_game", {}, blocking=True)
+    assert entry.runtime_data.game.drawn == []
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] == "form"
+    assert await hass.config_entries.async_unload(entry.entry_id)

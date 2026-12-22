@@ -1,0 +1,33 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tombola - Le mie cartelle</title><style>
+*{box-sizing:border-box}body{margin:0;padding:12px 8px 96px;font-family:system-ui,sans-serif;background:#7a1020;color:#fff;text-align:center}
+input,select,button{font:inherit;padding:12px;border-radius:10px;border:0;margin:6px;max-width:100%}button{background:#f5c542;color:#3a0a10;font-weight:700}
+#last{font-size:56px;font-weight:800;line-height:1}.card{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:#f7ecd0;padding:6px;border-radius:10px;margin:12px auto;max-width:640px}
+.cell{aspect-ratio:3/4;border:0;margin:0;padding:0;border-radius:6px;background:#fff;color:#222;font-size:clamp(14px,4.5vw,26px);display:flex;align-items:center;justify-content:center}
+.empty{background:#e5d5aa}.cell.on{background:#c0182f;color:#fff}#bar{position:fixed;bottom:0;left:0;right:0;background:#4d0914;padding:6px}#msg{min-height:1.4em}
+</style></head><body>
+<form id="join" hidden><h1>🎄 Tombola</h1><input id="name" maxlength="20" placeholder="Il tuo nome" required><br>
+<label>Cartelle <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><br><button>Gioca</button></form>
+<main id="game" hidden><div id="last">–</div><div id="meaning"></div><div id="prize"></div><div id="cards"></div>
+<div id="bar"><button id="claim">🔔 Ho vinto!</button></div></main><p id="msg"></p>
+<script>
+const $=i=>document.getElementById(i),code=new URLSearchParams(location.search).get("c")||"";
+let token="";try{token=localStorage.getItem("tombola_"+code)||""}catch(e){}
+let shown="";
+async function post(action,body){const r=await fetch("/api/tombola/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,t:token,...body})});
+ let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.message||"Errore di collegamento");return d}
+function say(t){$("msg").textContent=t}
+function render(s){$("join").hidden=!!s.me;$("game").hidden=!s.me;if(!s.me)return;
+ $("last").textContent=s.drawn.at(-1)??"–";$("meaning").textContent=s.meaning;
+ const p=s.prizes.at(-1);$("prize").textContent=p?"🏆 "+p.label+": "+p.winners.join(", "):"";
+ const key=JSON.stringify([s.me.cards,s.me.marks]);if(key===shown)return;shown=key;
+ $("cards").replaceChildren(...s.me.cards.map((card,i)=>{const g=document.createElement("div");g.className="card";
+  for(const n of card.flat()){const b=document.createElement("button");b.type="button";b.className="cell"+(n?"":" empty")+(s.me.marks[i].includes(n)?" on":"");b.textContent=n||"";b.disabled=!n;
+   if(n)b.onclick=async()=>{b.classList.toggle("on");try{await post("mark",{card:i,number:n})}catch(e){say(e.message)}shown="";refresh()};g.append(b)}return g}))}
+async function refresh(){try{const r=await fetch("/api/tombola/state?"+new URLSearchParams({c:code,t:token}));
+ if(!r.ok){say(r.status===403?await r.text():"Gioco non disponibile");return}render(await r.json())}catch(e){say("Collegamento perso, riprovo…")}}
+$("join").onsubmit=async e=>{e.preventDefault();try{token="";token=(await post("join",{name:$("name").value,cards:+$("count").value})).token;
+ try{localStorage.setItem("tombola_"+code,token)}catch(e){}say("");refresh()}catch(e){say(e.message)}};
+$("claim").onclick=async()=>{try{const w=await post("claim",{});say("Vincita confermata! 🎉")}catch(e){say(e.message)}setTimeout(()=>say(""),5000);refresh()};
+(async function loop(){await refresh();setTimeout(loop,2000)})();
+</script></body></html>

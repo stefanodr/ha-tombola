@@ -1,0 +1,21 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tombola - Tabellone</title><style>
+body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:#0d3b24;color:#fff;text-align:center}
+#last{font-size:clamp(72px,18vh,180px);font-weight:800;line-height:1;color:#f5c542}#meaning{font-size:clamp(20px,4vh,40px)}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:900px;margin:12px auto}
+#board div{background:#ffffff18;border-radius:8px;padding:.35em 0;font-size:clamp(14px,3vw,28px)}#board div.on{background:#f5c542;color:#222;font-weight:800}#board div.now{background:#c0182f;color:#fff}
+#qr{width:min(220px,50vw);background:#fff;border-radius:10px}
+</style></head><body>
+<div id="last">–</div><div id="meaning"></div><h2 id="prize"></h2><div id="board"></div>
+<img id="qr" alt="QR per le cartelle"><div>Inquadra per giocare</div><p id="players"></p>
+<script>
+const $=i=>document.getElementById(i),code=new URLSearchParams(location.search).get("c")||"";
+const cells=Array.from({length:90},(_,i)=>{const d=document.createElement("div");d.textContent=i+1;return d});$("board").append(...cells);
+$("qr").src="/api/tombola/qr?"+new URLSearchParams({c:code});
+async function refresh(){try{const r=await fetch("/api/tombola/state?"+new URLSearchParams({c:code}));
+ if(!r.ok){$("meaning").textContent=r.status===403?await r.text():"Gioco non disponibile";return}const s=await r.json(),last=s.drawn.at(-1);
+ $("last").textContent=last??"–";$("meaning").textContent=s.meaning;cells.forEach((c,i)=>c.className=i+1===last?"now":s.drawn.includes(i+1)?"on":"");
+ $("prize").textContent=s.prizes.map(p=>p.label+": "+p.winners.join(", ")).join(" · ");
+ $("players").textContent=s.players.length?"Giocatori: "+s.players.join(", "):""}catch(e){$("meaning").textContent="Collegamento perso, riprovo…"}}
+(async function loop(){await refresh();setTimeout(loop,2000)})();
+</script></body></html>

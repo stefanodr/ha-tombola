@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tombola",
+        "description": "Choose where numbers are announced.",
+        "data": {
+          "media_player": "Speaker",
+          "tts_entity": "Text-to-speech"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "media_player": "Speaker",
+          "tts_entity": "Text-to-speech",
+          "allow_remote": "Allow playing away from home",
+          "base_url": "Address for the QR code (optional, e.g. http://192.168.1.10:8123)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "estrai": {
+        "name": "Draw"
+      },
+      "ripeti": {
+        "name": "Repeat"
+      },
+      "nuova_partita": {
+        "name": "New game"
+      }
+    },
+    "switch": {
+      "automatica": {
+        "name": "Automatic draw"
+      }
+    },
+    "number": {
+      "intervallo": {
+        "name": "Interval"
+      }
+    },
+    "sensor": {
+      "ultimo_numero": {
+        "name": "Last number"
+      },
+      "ultimo_premio": {
+        "name": "Last prize"
+      }
+    }
+  },
+  "services": {
+    "draw": {
+      "name": "Draw",
+      "description": "Draws and announces a number."
+    },
+    "repeat": {
+      "name": "Repeat",
+      "description": "Repeats the last number."
+    },
+    "new_game": {
+      "name": "New game",
+      "description": "Resets and deals new cards."
+    }
+  }
+}

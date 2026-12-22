@@ -1,0 +1,189 @@
+"""Glue between the game and Home Assistant."""
+
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import logging
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import segno
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+from homeassistant.helpers.storage import Store
+
+from .const import (
+    CONF_BASE_URL,
+    CONF_PLAYER,
+    CONF_TTS,
+    DEFAULT_INTERVAL,
+    DOMAIN,
+    SMORFIA_FILE,
+)
+from .game import LEVELS, Game, GameError
+from .smorfia import SMORFIA
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def _load_smorfia(path: str) -> dict[int, str]:
+    texts = dict(SMORFIA)
+    file = Path(path)
+    if file.is_file():
+        try:
+            custom = json.loads(file.read_text(encoding="utf-8"))
+            texts.update(
+                {int(k): str(v) for k, v in custom.items() if 1 <= int(k) <= 90}
+            )
+        except (ValueError, OSError, AttributeError) as err:
+            _LOGGER.warning("Invalid %s: %s", path, err)
+    return texts
+
+
+def _qr_svg(url: str) -> bytes:
+    buffer = io.BytesIO()
+    segno.make(url, error="m").save(buffer, kind="svg", scale=8, border=2, light="#fff")
+    return buffer.getvalue()
+
+
+class TombolaManager:
+    """Own the game, the announcements and the automatic draw."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self._store: Store[dict[str, Any]] = Store(hass, 1, DOMAIN)
+        self._listeners: list[Callable[[], None]] = []
+        self._speak_lock = asyncio.Lock()
+        self._auto_task: asyncio.Task | None = None
+        self.interval: int = DEFAULT_INTERVAL
+        self.game = Game()
+        self.smorfia: dict[int, str] = dict(SMORFIA)
+
+    @property
+    def options(self) -> dict[str, Any]:
+        return {**self.entry.data, **self.entry.options}
+
+    async def async_load(self) -> None:
+        data = await self._store.async_load() or {}
+        self.game = Game(data.get("game"))
+        self.interval = data.get("interval", DEFAULT_INTERVAL)
+        self.smorfia = await self.hass.async_add_executor_job(
+            _load_smorfia, self.hass.config.path(SMORFIA_FILE)
+        )
+        await self.async_changed()
+
+    async def async_changed(self) -> None:
+        await self._store.async_save(
+            {"game": self.game.as_dict(), "interval": self.interval}
+        )
+        for listener in list(self._listeners):
+            listener()
+
+    @callback
+    def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+        return lambda: self._listeners.remove(listener)
+
+    def url(self, page: str) -> str:
+        base = self.options.get(CONF_BASE_URL)
+        if not base:
+            try:
+                base = get_url(self.hass, allow_external=False, allow_cloud=False)
+            except NoURLAvailableError:
+                base = ""
+        return f"{base.rstrip('/')}/tombola/{page}?c={self.game.code}"
+
+    async def async_qr(self) -> bytes:
+        return await self.hass.async_add_executor_job(_qr_svg, self.url("gioca"))
+
+    async def async_say(self, message: str) -> None:
+        """Speak on the configured speaker; failures never stop the game."""
+        engine = self.options[CONF_TTS]
+        data = {
+            "entity_id": engine,
+            "media_player_entity_id": self.options[CONF_PLAYER],
+            "message": message,
+        }
+        async with self._speak_lock:
+            # Engines disagree on the code for Italian.
+            for language in ("it-IT", "it", None):
+                extra = {"language": language} if language else {}
+                try:
+                    await self.hass.services.async_call(
+                        "tts", "speak", {**data, **extra}, blocking=True
+                    )
+                    return
+                except (HomeAssistantError, ValueError) as err:
+                    error = err
+            _LOGGER.warning("Announcement failed: %s", error)
+
+    def phrase(self, number: int) -> str:
+        return f"{number}: {self.smorfia[number]}!"
+
+    async def async_draw(self) -> None:
+        try:
+            number = self.game.draw()
+        except GameError as err:
+            raise HomeAssistantError(str(err)) from err
+        await self.async_changed()
+        await self.async_say(self.phrase(number))
+
+    async def async_repeat(self) -> None:
+        if self.game.drawn:
+            await self.async_say(self.phrase(self.game.drawn[-1]))
+
+    async def async_new_game(self) -> None:
+        self.async_stop_auto()
+        self.game.new_game()
+        await self.async_changed()
+        await self.async_say("Nuova partita! Controllate le cartelle.")
+
+    async def async_claim(self, token: str) -> dict[str, Any]:
+        win = self.game.claim(token)
+        self.async_stop_auto()
+        await self.async_changed()
+        message = f"{win['name']} ha fatto {LEVELS[win['level']]}!"
+        # Do not keep the phone waiting for the speaker.
+        self.entry.async_create_background_task(
+            self.hass, self.async_say(message), "tombola_win"
+        )
+        return win
+
+    @property
+    def auto(self) -> bool:
+        return self._auto_task is not None
+
+    async def async_start_auto(self) -> None:
+        if self.auto:
+            return
+        if self.game.finished:
+            raise HomeAssistantError("La partita è finita: iniziane una nuova")
+        self._auto_task = self.entry.async_create_background_task(
+            self.hass, self._auto_loop(), "tombola_auto", eager_start=False
+        )
+        await self.async_changed()
+
+    @callback
+    def async_stop_auto(self) -> None:
+        task, self._auto_task = self._auto_task, None
+        if task and task is not asyncio.current_task():
+            task.cancel()
+        for listener in list(self._listeners):
+            listener()
+
+    async def _auto_loop(self) -> None:
+        try:
+            while not self.game.finished:
+                # Shield: pausing must not cut an announcement in progress.
+                await asyncio.shield(self.async_draw())
+                await asyncio.sleep(self.interval)
+        finally:
+            if self._auto_task is asyncio.current_task():
+                self.async_stop_auto()
