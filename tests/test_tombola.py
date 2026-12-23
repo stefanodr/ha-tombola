@@ -101,6 +101,15 @@ async def test_integration(hass, hass_client_no_auth, hass_storage):
     await hass.services.async_call("tombola", "new_game", {}, blocking=True)
     assert entry.runtime_data.game.drawn == []
 
+    reply = await client.post("/api/tombola/leave", json={"c": code, "t": token})
+    assert reply.status == 200 and not entry.runtime_data.game.players
+    entry.runtime_data.game.join("Bruno", 1)
+    entry.runtime_data.game.join("Carla", 1)
+    await hass.services.async_call("tombola", "remove_player", {"name": "bruno"}, blocking=True)
+    assert len(entry.runtime_data.game.players) == 1
+    await hass.services.async_call("button", "press", {"entity_id": "button.tombola_rimuovi_giocatori"}, blocking=True)
+    assert not entry.runtime_data.game.players
+
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == "form"
     assert await hass.config_entries.async_unload(entry.entry_id)

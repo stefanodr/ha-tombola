@@ -101,6 +101,10 @@ class ApiView(HomeAssistantView):
                 game.mark(str(body.get("t")), int(body["card"]), int(body["number"]))
                 await manager.async_changed()
                 return self.json({})
+            if action == "leave":
+                game.leave(str(body.get("t")))
+                await manager.async_changed()
+                return self.json({})
             if action == "claim":
                 return self.json(await manager.async_claim(str(body.get("t"))))
         except GameError as err:

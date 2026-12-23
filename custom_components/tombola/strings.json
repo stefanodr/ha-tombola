@@ -37,6 +37,9 @@
       },
       "nuova_partita": {
         "name": "New game"
+      },
+      "rimuovi_giocatori": {
+        "name": "Remove players"
       }
     },
     "switch": {
@@ -70,6 +73,20 @@
     "new_game": {
       "name": "New game",
       "description": "Resets and deals new cards."
+    },
+    "remove_players": {
+      "name": "Remove all players",
+      "description": "Frees every name."
+    },
+    "remove_player": {
+      "name": "Remove player",
+      "description": "Frees one name.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Player name."
+        }
+      }
     }
   }
 }

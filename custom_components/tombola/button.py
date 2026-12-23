@@ -12,6 +12,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
             ("estrai", "async_draw"),
             ("ripeti", "async_repeat"),
             ("nuova_partita", "async_new_game"),
+            ("rimuovi_giocatori", "async_remove_players"),
         )
     )
 

@@ -13,7 +13,10 @@ The Italian Christmas game: numbers are drawn and announced on a speaker (in Ita
 - The full board and card links (with the game code) are the `tabellone` and `cartelle` attributes of `sensor.tombola_ultimo_numero`.
 - Players scan the QR code on the board, type a name, choose 1-6 cards and tap the numbers.
 - "Ho vinto!" checks the win against the drawn numbers, announces it and pauses the automatic draw.
-- Actions: `tombola.draw`, `tombola.repeat`, `tombola.new_game`.
+- Actions: `tombola.draw`, `tombola.repeat`, `tombola.new_game`, `tombola.remove_players`, `tombola.remove_player` (name).
+- Players leave with "Esci"; `button.tombola_rimuovi_giocatori` removes everyone.
+
+If a link does not open when tapped inside Home Assistant, scan the QR code or paste the link in the browser.
 
 ## Dashboard
 Replace CODE with the code found in the `tabellone` attribute.

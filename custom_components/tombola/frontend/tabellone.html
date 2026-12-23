@@ -13,7 +13,7 @@ const $=i=>document.getElementById(i),code=new URLSearchParams(location.search).
 const cells=Array.from({length:90},(_,i)=>{const d=document.createElement("div");d.textContent=i+1;return d});$("board").append(...cells);
 $("qr").src="/api/tombola/qr?"+new URLSearchParams({c:code});
 async function refresh(){try{const r=await fetch("/api/tombola/state?"+new URLSearchParams({c:code}));
- if(!r.ok){$("meaning").textContent=r.status===403?await r.text():"Gioco non disponibile";return}const s=await r.json(),last=s.drawn.at(-1);
+ if(!r.ok){$("meaning").textContent=r.status===403?await r.text():"Gioco non disponibile";return}const s=await r.json(),last=s.drawn[s.drawn.length-1];
  $("last").textContent=last??"–";$("meaning").textContent=s.meaning;cells.forEach((c,i)=>c.className=i+1===last?"now":s.drawn.includes(i+1)?"on":"");
  $("prize").textContent=s.prizes.map(p=>p.label+": "+p.winners.join(", ")).join(" · ");
  $("players").textContent=s.players.length?"Giocatori: "+s.players.join(", "):""}catch(e){$("meaning").textContent="Collegamento perso, riprovo…"}}

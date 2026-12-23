@@ -13,7 +13,10 @@ La tombola di Natale: i numeri vengono estratti e annunciati su un altoparlante 
 - I link di tabellone e cartelle (con il codice partita) sono negli attributi `tabellone` e `cartelle` di `sensor.tombola_ultimo_numero`.
 - I giocatori inquadrano il QR sul tabellone, scrivono il nome, scelgono da 1 a 6 cartelle e toccano i numeri.
 - "Ho vinto!" controlla la vincita sui numeri estratti, la annuncia e mette in pausa l'estrazione automatica.
-- Azioni: `tombola.draw`, `tombola.repeat`, `tombola.new_game`.
+- Azioni: `tombola.draw`, `tombola.repeat`, `tombola.new_game`, `tombola.remove_players`, `tombola.remove_player` (name).
+- Il giocatore esce con "Esci"; `button.tombola_rimuovi_giocatori` toglie tutti.
+
+Se un link toccato dentro Home Assistant non si apre, inquadra il QR o incollalo nel browser.
 
 ## Dashboard
 Sostituisci CODE con il codice che trovi nell'attributo `tabellone`.

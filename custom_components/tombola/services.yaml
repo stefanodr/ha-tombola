@@ -1,3 +1,10 @@
 draw:
 repeat:
 new_game:
+remove_players:
+remove_player:
+  fields:
+    name:
+      required: true
+      selector:
+        text:

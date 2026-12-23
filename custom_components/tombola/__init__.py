@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import voluptuous as vol
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
@@ -22,10 +24,17 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         entries = hass.config_entries.async_loaded_entries(DOMAIN)
         if not entries:
             raise ServiceValidationError("Tombola is not configured")
-        await getattr(entries[0].runtime_data, f"async_{call.service}")()
+        method = getattr(entries[0].runtime_data, f"async_{call.service}")
+        await method(**call.data)
 
     for service in ("draw", "repeat", "new_game"):
-        hass.services.async_register(DOMAIN, service, handle)
+        hass.services.async_register(DOMAIN, service, handle, vol.Schema({}))
+    hass.services.async_register(
+        DOMAIN, "remove_players", handle, vol.Schema({})
+    )
+    hass.services.async_register(
+        DOMAIN, "remove_player", handle, vol.Schema({vol.Required("name"): cv.string})
+    )
     return True
 
 

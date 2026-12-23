@@ -93,6 +93,21 @@ class Game:
         }
         return token
 
+    def leave(self, token: str) -> None:
+        """Remove one player and free the name."""
+        self.player(token)
+        del self.players[token]
+
+    def remove_all(self) -> None:
+        self.players = {}
+
+    def remove_by_name(self, name: str) -> None:
+        for token, player in list(self.players.items()):
+            if player["name"].casefold() == name.strip().casefold():
+                del self.players[token]
+                return
+        raise GameError("Giocatore non trovato")
+
     def player(self, token: str) -> dict[str, Any]:
         if token not in self.players:
             raise GameError("Giocatore sconosciuto")

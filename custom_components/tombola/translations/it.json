@@ -37,6 +37,9 @@
       },
       "nuova_partita": {
         "name": "Nuova partita"
+      },
+      "rimuovi_giocatori": {
+        "name": "Rimuovi giocatori"
       }
     },
     "switch": {
@@ -70,6 +73,20 @@
     "new_game": {
       "name": "Nuova partita",
       "description": "Azzera e distribuisce nuove cartelle."
+    },
+    "remove_players": {
+      "name": "Rimuovi tutti i giocatori",
+      "description": "Libera tutti i nomi."
+    },
+    "remove_player": {
+      "name": "Rimuovi giocatore",
+      "description": "Libera un nome.",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "Nome del giocatore."
+        }
+      }
     }
   }
 }

@@ -145,6 +145,17 @@ class TombolaManager:
         await self.async_changed()
         await self.async_say("Nuova partita! Controllate le cartelle.")
 
+    async def async_remove_players(self) -> None:
+        self.game.remove_all()
+        await self.async_changed()
+
+    async def async_remove_player(self, name: str) -> None:
+        try:
+            self.game.remove_by_name(name)
+        except GameError as err:
+            raise HomeAssistantError(str(err)) from err
+        await self.async_changed()
+
     async def async_claim(self, token: str) -> dict[str, Any]:
         win = self.game.claim(token)
         self.async_stop_auto()
