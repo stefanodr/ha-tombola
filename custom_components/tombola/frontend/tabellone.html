@@ -1,30 +1,30 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tombola - Tabellone</title><style>
 *{box-sizing:border-box}body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:#0d3b24;color:#fff;text-align:center}
-h1{margin:0 0 8px;font-size:clamp(24px,4vw,40px);color:#f5c542}h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;opacity:.7}
+h1{margin:0 0 8px;font-size:40px;font-size:clamp(24px,4vw,40px);color:#f5c542}h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;opacity:.7}
 main{display:grid;gap:12px;max-width:1300px;margin:auto}@media(orientation:landscape) and (min-width:800px){main{grid-template-columns:minmax(300px,2fr) 3fr;align-items:start}}
 section{background:#ffffff12;border-radius:16px;padding:12px;margin-bottom:12px}
-#ball{width:min(260px,60vw);aspect-ratio:1;margin:4px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#f5c542 45%,#c8930f);color:#3a0a10;display:flex;align-items:center;justify-content:center;font-size:min(130px,30vw);font-weight:900;box-shadow:0 8px 24px #0008}
-#ball.idle{font-size:min(90px,20vw)}#ball.pop{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(.2) rotate(-180deg)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-#meaning{font-size:clamp(22px,3.5vw,40px);font-weight:700;min-height:1.3em;margin-top:8px}#info{opacity:.8;margin-top:4px}
-#recent{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:1.5em}#recent div{background:#ffffff1f;border-radius:10px;padding:6px 8px;width:92px;font-size:12px}#recent b{display:block;font-size:26px;color:#f5c542}
-#board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}#board div{background:#ffffff18;border-radius:8px;padding:.3em 0;font-size:clamp(14px,2vw,28px)}#board div.on{background:#f5c542;color:#222;font-weight:800}#board div.now{background:#c0182f;color:#fff;font-weight:800;outline:3px solid #fff}
-#prizes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#prizes div{background:#ffffff18;border-radius:10px;padding:8px 10px;text-transform:capitalize}#prizes div.won{background:#f5c542;color:#222;font-weight:700}#prizes div.next{outline:2px solid #f5c542}
-#codes{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}#codes figure{margin:4px 0}#codes figure[hidden]{display:none}#codes img{width:min(170px,38vw);background:#fff;border-radius:10px}
+#ball{width:260px;height:260px;width:min(260px,60vw);height:min(260px,60vw);margin:4px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#f5c542 45%,#c8930f);color:#3a0a10;display:flex;align-items:center;justify-content:center;font-size:130px;font-size:min(130px,30vw);font-weight:900;box-shadow:0 8px 24px #0008}
+#ball.idle{font-size:90px;font-size:min(90px,20vw)}#ball.pop{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(.2) rotate(-180deg)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+#meaning{font-size:40px;font-size:clamp(22px,3.5vw,40px);font-weight:700;min-height:1.3em;margin-top:8px}#info{opacity:.8;margin-top:4px}
+#recent{display:flex;justify-content:center;flex-wrap:wrap;min-height:1.5em}#recent div{margin:0 3px;background:#ffffff1f;border-radius:10px;padding:6px 8px;width:92px;font-size:12px}#recent b{display:block;font-size:26px;color:#f5c542}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}#board div{background:#ffffff18;border-radius:8px;padding:.3em 0;font-size:28px;font-size:clamp(14px,2vw,28px)}#board div.on{background:#f5c542;color:#222;font-weight:800}#board div.now{background:#c0182f;color:#fff;font-weight:800;outline:3px solid #fff}
+#prizes{display:flex;justify-content:center;flex-wrap:wrap}#prizes div{margin:3px;background:#ffffff18;border-radius:10px;padding:8px 10px;text-transform:capitalize}#prizes div.won{background:#f5c542;color:#222;font-weight:700}#prizes div.next{outline:2px solid #f5c542}
+#codes{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}#codes figure{margin:4px 0}#codes figure[hidden]{display:none}#codes img{width:170px;width:min(170px,38vw);background:#fff;border-radius:10px}
 @media(orientation:landscape) and (min-width:560px){
 body{height:100vh;height:100dvh;padding:1vh;overflow:hidden;display:flex;flex-direction:column}
 h1{margin:0 0 1vh;font-size:5vh}h3{font-size:1.8vh;margin:0 0 .5vh}
 main{flex:1;min-height:0;width:100%;max-width:none;display:grid;grid-template-columns:25vw minmax(0,1fr);gap:1vh;align-items:stretch}
 main>div{min-height:0;min-width:0}section{margin:0;padding:1vh;border-radius:1.5vh}
 main>div:first-child{display:flex;flex-direction:column;gap:1vh}main>div:first-child>section:first-child{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-#ball,#ball.idle{width:min(34vh,21vw);flex:none;margin:0 auto;font-size:min(17vh,11vw)}#ball.idle{font-size:min(12vh,7vw)}
-#meaning{font-size:min(5vh,2.6vw);margin-top:1vh}#info{font-size:min(2.2vh,1.4vw)}
-#recent{gap:.4vw;flex-wrap:nowrap;min-height:8vh}#recent div{width:auto;flex:1;min-width:0;padding:.5vh;font-size:min(1.5vh,.9vw);overflow:hidden}#recent b{font-size:min(3.5vh,2vw)}
-#prizes{gap:.4vw}#prizes div{padding:.6vh .6vw;font-size:min(2vh,1.2vw)}
+#ball,#ball.idle{width:34vh;height:34vh;width:min(34vh,21vw);height:min(34vh,21vw);flex:none;margin:0 auto;font-size:17vh;font-size:min(17vh,11vw)}#ball.idle{font-size:12vh;font-size:min(12vh,7vw)}
+#meaning{font-size:5vh;font-size:min(5vh,2.6vw);margin-top:1vh}#info{font-size:2.2vh;font-size:min(2.2vh,1.4vw)}
+#recent{flex-wrap:nowrap;min-height:8vh}#recent div{width:auto;flex:1;min-width:0;padding:.5vh;font-size:1.5vh;font-size:min(1.5vh,.9vw);overflow:hidden}#recent b{font-size:3.5vh;font-size:min(3.5vh,2vw)}
+#prizes div{padding:.6vh .6vw;font-size:2vh;font-size:min(2vh,1.2vw)}
 main>div:last-child{display:grid;grid-template-columns:minmax(0,1fr) 17vw;gap:1vh}
 main>div:last-child>section{min-height:0;overflow:auto}
-#board{height:100%;grid-template-rows:repeat(9,minmax(0,1fr));gap:.6vh}#board div{display:flex;align-items:center;justify-content:center;padding:0;font-size:min(5vh,2.8vw)}
-#codes{flex-direction:column;align-items:center;gap:1vh}#codes figure{margin:0;font-size:min(1.8vh,1.2vw)}#codes img{width:min(31vh,14vw)}#players{font-size:min(2vh,1.2vw)}}
+#board{height:100%;grid-template-rows:repeat(9,minmax(0,1fr));gap:.6vh}#board div{display:flex;align-items:center;justify-content:center;padding:0;font-size:5vh;font-size:min(5vh,2.8vw)}
+#codes{flex-direction:column;align-items:center;gap:1vh}#codes figure{margin:0;font-size:1.8vh;font-size:min(1.8vh,1.2vw)}#codes img{width:31vh;width:min(31vh,14vw)}#players{font-size:2vh;font-size:min(2vh,1.2vw)}}
 </style></head><body>
 <h1>🎄 Tombola 🎄</h1><main>
 <div><section><div id="ball" class="idle">🎄</div><div id="meaning">Pronti? Si comincia!</div><div id="info"></div></section>
@@ -38,6 +38,7 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text
 const cells=Array.from({length:90},(_,i)=>el("div",i+1));$("board").append(...cells);
 $("qr").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"lan"});
 const PRIZES=[[2,"ambo"],[3,"terno"],[4,"quaterna"],[5,"cinquina"],[15,"tombola"]];
+const fill=(box,items)=>{box.textContent="";items.forEach(i=>box.appendChild(i))};
 let shown=null;
 function render(s){
  if(s.remote&&$("wan").hidden)$("qrwan").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"wan"});$("wan").hidden=!s.remote;
@@ -45,10 +46,10 @@ function render(s){
  if(key!==shown){const b=$("ball");b.textContent=last===null?"🎄":last;b.className=last===null?"idle":"";if(last!==null){void b.offsetWidth;b.className="pop"}shown=key}
  $("meaning").textContent=last===null?"Pronti? Si comincia!":s.meaning;
  $("info").textContent=s.drawn.length?"Estratti "+s.drawn.length+" di 90":"Inquadrate il QR e scegliete le cartelle";
- $("recent").replaceChildren(...s.recent.map(r=>{const d=el("div",r.meaning);d.prepend(el("b",r.number));return d}));
+ fill($("recent"),s.recent.map(r=>{const d=el("div",r.meaning);d.prepend(el("b",r.number));return d}));
  cells.forEach((c,i)=>c.className=i+1===last?"now":s.drawn.includes(i+1)?"on":"");
  const top=s.prizes.length?s.prizes[s.prizes.length-1].level:0,next=PRIZES.find(p=>p[0]>top);
- $("prizes").replaceChildren(...PRIZES.map(([level,label])=>{const w=s.prizes.find(p=>p.level===level);
+ fill($("prizes"),PRIZES.map(([level,label])=>{const w=s.prizes.find(p=>p.level===level);
   return el("div",w?"🏆 "+label+": "+w.winners.join(", "):label,w?"won":next&&next[0]===level?"next":"")}));
  $("players").textContent=s.players.length?"Giocatori ("+s.players.length+"): "+s.players.join(", "):""}
 async function refresh(){try{const r=await fetch("/api/tombola/state?"+new URLSearchParams({c:code}));

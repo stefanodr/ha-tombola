@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.3
+### English
+- Board page made compatible with older smart TV browsers (Samsung Tizen).
+
+### Italiano
+- Tabellone compatibile con i browser meno recenti delle smart TV (Samsung Tizen).
+
 ## 1.2.2
 ### English
 - In landscape the board fills the whole screen without scrolling.
