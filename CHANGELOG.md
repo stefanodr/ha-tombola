@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2
+### English
+- In landscape the board fills the whole screen without scrolling.
+
+### Italiano
+- In orizzontale il tabellone occupa tutta la pagina senza scorrere.
+
 ## 1.2.0
 ### English
 - The board shows two QR codes: home Wi-Fi and mobile data (Nabu Casa or external address, when playing away from home is allowed).
