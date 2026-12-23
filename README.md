@@ -21,6 +21,9 @@ If a link does not open when tapped inside Home Assistant, scan the QR code or p
 ## Mobile data
 Enable "Allow playing away from home": the board shows a second QR code using your Nabu Casa or external address.
 
+## Control page
+The `regia` attribute of `sensor.tombola_ultimo_numero` opens the board with the game buttons. It works only on the local network. Do not share it with players.
+
 ## Dashboard
 Replace CODE with the code found in the `tabellone` attribute.
 

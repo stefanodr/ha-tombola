@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+### English
+- Control link (`regia` attribute): the board with all game buttons in any browser at home, without opening Home Assistant.
+
+### Italiano
+- Link di regia (attributo `regia`): il tabellone con tutti i comandi in qualsiasi browser di casa, senza aprire Home Assistant.
+
 ## 1.2.3
 ### English
 - Board page made compatible with older smart TV browsers (Samsung Tizen).

@@ -21,6 +21,9 @@ Se un link toccato dentro Home Assistant non si apre, inquadra il QR o incollalo
 ## Dati mobili
 Attiva "Permetti di giocare anche fuori casa": il tabellone mostra un secondo QR con l'indirizzo Nabu Casa o esterno.
 
+## Pagina di regia
+L'attributo `regia` di `sensor.tombola_ultimo_numero` apre il tabellone con i comandi. Funziona solo dalla rete locale. Non condividerlo con i giocatori.
+
 ## Dashboard
 Sostituisci CODE con il codice che trovi nell'attributo `tabellone`.
 

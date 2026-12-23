@@ -12,6 +12,7 @@ from aiohttp import web
 
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.network import is_cloud_connection
 
 from .const import CONF_ALLOW_REMOTE, DOMAIN
@@ -21,18 +22,30 @@ from .manager import TombolaManager
 FRONTEND = Path(__file__).parent / "frontend"
 
 
+def _is_local(hass: HomeAssistant, request: web.Request) -> bool:
+    address = ipaddress.ip_address(request.remote or "0.0.0.0")
+    return not is_cloud_connection(hass) and (
+        address.is_private or address.is_loopback
+    )
+
+
+def _is_admin(
+    hass: HomeAssistant, request: web.Request, manager: TombolaManager, key: Any
+) -> bool:
+    """Controls work only from home, whatever the players are allowed to do."""
+    return _is_local(hass, request) and hmac.compare_digest(
+        str(key).encode(), manager.game.admin_key.encode()
+    )
+
+
 def _manager(hass: HomeAssistant, request: web.Request, code: Any) -> TombolaManager:
     """Return the manager if this request may use the game."""
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
     if not entries:
         raise web.HTTPNotFound
     manager: TombolaManager = entries[0].runtime_data
-    if not manager.options.get(CONF_ALLOW_REMOTE):
-        address = ipaddress.ip_address(request.remote or "0.0.0.0")
-        if is_cloud_connection(hass) or not (
-            address.is_private or address.is_loopback
-        ):
-            raise web.HTTPForbidden(text="Collegati al Wi-Fi di casa")
+    if not manager.options.get(CONF_ALLOW_REMOTE) and not _is_local(hass, request):
+        raise web.HTTPForbidden(text="Collegati al Wi-Fi di casa")
     if not hmac.compare_digest(str(code).encode(), manager.game.code.encode()):
         raise web.HTTPForbidden(text="Codice non valido: inquadra di nuovo il QR")
     return manager
@@ -86,6 +99,8 @@ class ApiView(HomeAssistantView):
             ],
             "remote": bool(manager.url("gioca", remote=True)),
         }
+        if _is_admin(self._hass, request, manager, request.query.get("k", "")):
+            state["admin"] = {"auto": manager.auto, "interval": manager.interval}
         token = request.query.get("t")
         if token in game.players:
             state["me"] = game.players[token]
@@ -111,9 +126,16 @@ class ApiView(HomeAssistantView):
                 game.leave(str(body.get("t")))
                 await manager.async_changed()
                 return self.json({})
+            if action == "control":
+                if not _is_admin(self._hass, request, manager, body.get("k", "")):
+                    return self.json_message("Non autorizzato", HTTPStatus.FORBIDDEN)
+                await manager.async_command(str(body.get("cmd")))
+                return self.json({})
             if action == "claim":
                 return self.json(await manager.async_claim(str(body.get("t"))))
         except GameError as err:
+            return self.json_message(str(err), HTTPStatus.CONFLICT)
+        except HomeAssistantError as err:
             return self.json_message(str(err), HTTPStatus.CONFLICT)
         except (ValueError, KeyError, TypeError, AttributeError):
             return self.json_message("Richiesta non valida", HTTPStatus.BAD_REQUEST)

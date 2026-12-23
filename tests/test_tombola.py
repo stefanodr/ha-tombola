@@ -125,6 +125,20 @@ async def test_integration(hass, hass_client_no_auth, hass_storage):
     state = await (await client.get(f"/api/tombola/state?c={code}")).json()
     assert [r["number"] for r in state["recent"]] == manager.game.drawn[-2::-1]
 
+    key = manager.game.admin_key
+    assert "admin" not in await (await client.get(f"/api/tombola/state?c={code}")).json()
+    assert (await (await client.get(f"/api/tombola/state?c={code}&k={key}")).json())["admin"]
+    async def press(cmd, k=key):
+        return (await client.post("/api/tombola/control", json={"c": code, "k": k, "cmd": cmd})).status
+    before = len(manager.game.drawn)
+    assert await press("draw", "wrong") == 403 and len(manager.game.drawn) == before
+    assert await press("draw") == 200 and len(manager.game.drawn) == before + 1
+    interval = manager.interval
+    assert await press("slower") == 200 and manager.interval == interval + 1
+    assert await press("nope") == 409
+    assert await press("new_game") == 200 and not manager.game.drawn
+    assert key in manager.control_url() and key not in manager.url("gioca")
+
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == "form"
     assert await hass.config_entries.async_unload(entry.entry_id)

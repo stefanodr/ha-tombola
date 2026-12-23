@@ -41,6 +41,8 @@ class Game:
     def __init__(self, data: dict[str, Any] | None = None) -> None:
         data = data or {}
         self.code: str = data.get("code") or secrets.token_urlsafe(6)
+        # Separate secret: players know the game code, not this one.
+        self.admin_key: str = data.get("admin_key") or secrets.token_urlsafe(12)
         self.round: int = data.get("round", 1)
         self.drawn: list[int] = data.get("drawn", [])
         self.players: dict[str, dict[str, Any]] = data.get("players", {})
@@ -49,6 +51,7 @@ class Game:
     def as_dict(self) -> dict[str, Any]:
         return {
             "code": self.code,
+            "admin_key": self.admin_key,
             "round": self.round,
             "drawn": self.drawn,
             "players": self.players,

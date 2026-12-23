@@ -30,6 +30,7 @@ class LastNumber(TombolaEntity, SensorEntity):
             "estratti": list(drawn),
             "giocatori": [p["name"] for p in self.manager.game.players.values()],
             "tabellone": self.manager.url("tabellone"),
+            "regia": self.manager.control_url(),
             "cartelle": self.manager.url("gioca"),
             "cartelle_remote": self.manager.url("gioca", remote=True) or None,
         }

@@ -119,6 +119,26 @@ class TombolaManager:
             return ""
         return f"{base.rstrip('/')}/tombola/{page}?c={self.game.code}"
 
+    def control_url(self) -> str:
+        """Board with the game controls, for the host only."""
+        return f"{self.url('tabellone')}&k={self.game.admin_key}"
+
+    async def async_command(self, command: str) -> None:
+        """Run a button pressed on the control page."""
+        if command == "auto":
+            if self.auto:
+                self.async_stop_auto()
+            else:
+                await self.async_start_auto()
+        elif command in ("faster", "slower"):
+            step = -1 if command == "faster" else 1
+            self.interval = min(max(self.interval + step, 5), 60)
+            await self.async_changed()
+        elif command in ("draw", "repeat", "new_game", "remove_players"):
+            await getattr(self, f"async_{command}")()
+        else:
+            raise GameError("Comando sconosciuto")
+
     async def async_qr(self, remote: bool = False) -> bytes | None:
         url = self.url("gioca", remote)
         if not url:
