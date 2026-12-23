@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+### English
+- The board shows two QR codes: home Wi-Fi and mobile data (Nabu Casa or external address, when playing away from home is allowed).
+- New board page: large animated number with its meaning, latest numbers, prizes and counter.
+
+### Italiano
+- Il tabellone mostra due QR code: Wi-Fi di casa e dati mobili (Nabu Casa o indirizzo esterno, se è permesso giocare da fuori).
+- Nuovo tabellone: numero grande animato con il significato, ultimi usciti, premi e contatore.
+
 ## 1.1.0
 ### English
 - Players can leave the game with the "Esci" button.

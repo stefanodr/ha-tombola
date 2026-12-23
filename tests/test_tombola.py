@@ -110,6 +110,21 @@ async def test_integration(hass, hass_client_no_auth, hass_storage):
     await hass.services.async_call("button", "press", {"entity_id": "button.tombola_rimuovi_giocatori"}, blocking=True)
     assert not entry.runtime_data.game.players
 
+    client = await hass_client_no_auth()
+    assert (await client.get(f"/api/tombola/qr?c={code}&n=wan")).status == 404
+    hass.config.external_url = "https://casa.example.org"
+    hass.config_entries.async_update_entry(entry, options={**entry.data, "allow_remote": True})
+    await hass.async_block_till_done()
+    manager = entry.runtime_data
+    assert manager.url("gioca").startswith("http://192.168.1.10:8123/")
+    assert manager.url("gioca", remote=True).startswith("https://casa.example.org/")
+    assert (await client.get(f"/api/tombola/qr?c={code}&n=wan")).status == 200
+    assert (await (await client.get(f"/api/tombola/state?c={code}")).json())["remote"]
+    for _ in range(3):
+        manager.game.draw()
+    state = await (await client.get(f"/api/tombola/state?c={code}")).json()
+    assert [r["number"] for r in state["recent"]] == manager.game.drawn[-2::-1]
+
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == "form"
     assert await hass.config_entries.async_unload(entry.entry_id)

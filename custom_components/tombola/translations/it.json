@@ -22,7 +22,7 @@
           "media_player": "Altoparlante",
           "tts_entity": "Sintesi vocale",
           "allow_remote": "Permetti di giocare anche fuori casa",
-          "base_url": "Indirizzo per il QR (facoltativo, es. http://192.168.1.10:8123)"
+          "base_url": "Indirizzo locale per il QR Wi-Fi (facoltativo, es. http://192.168.1.10:8123)"
         }
       }
     }

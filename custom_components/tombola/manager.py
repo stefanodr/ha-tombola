@@ -19,6 +19,7 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 
 from .const import (
+    CONF_ALLOW_REMOTE,
     CONF_BASE_URL,
     CONF_PLAYER,
     CONF_TTS,
@@ -91,17 +92,38 @@ class TombolaManager:
         self._listeners.append(listener)
         return lambda: self._listeners.remove(listener)
 
-    def url(self, page: str) -> str:
-        base = self.options.get(CONF_BASE_URL)
-        if not base:
-            try:
-                base = get_url(self.hass, allow_external=False, allow_cloud=False)
-            except NoURLAvailableError:
-                base = ""
+    def _local_base(self) -> str:
+        base = self.options.get(CONF_BASE_URL, "")
+        if base and ".ui.nabu.casa" not in base:
+            return base
+        try:
+            return get_url(self.hass, allow_external=False, allow_cloud=False)
+        except NoURLAvailableError:
+            return ""
+
+    def _remote_base(self) -> str:
+        """Address for players on mobile data, only if the user allows them."""
+        if not self.options.get(CONF_ALLOW_REMOTE):
+            return ""
+        base = self.options.get(CONF_BASE_URL, "")
+        if ".ui.nabu.casa" in base:
+            return base
+        try:
+            return get_url(self.hass, allow_internal=False, prefer_cloud=True)
+        except NoURLAvailableError:
+            return ""
+
+    def url(self, page: str, remote: bool = False) -> str:
+        base = self._remote_base() if remote else self._local_base()
+        if remote and not base:
+            return ""
         return f"{base.rstrip('/')}/tombola/{page}?c={self.game.code}"
 
-    async def async_qr(self) -> bytes:
-        return await self.hass.async_add_executor_job(_qr_svg, self.url("gioca"))
+    async def async_qr(self, remote: bool = False) -> bytes | None:
+        url = self.url("gioca", remote)
+        if not url:
+            return None
+        return await self.hass.async_add_executor_job(_qr_svg, url)
 
     async def async_say(self, message: str) -> None:
         """Speak on the configured speaker; failures never stop the game."""

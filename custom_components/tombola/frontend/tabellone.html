@@ -1,21 +1,43 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tombola - Tabellone</title><style>
-body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:#0d3b24;color:#fff;text-align:center}
-#last{font-size:clamp(72px,18vh,180px);font-weight:800;line-height:1;color:#f5c542}#meaning{font-size:clamp(20px,4vh,40px)}
-#board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:900px;margin:12px auto}
-#board div{background:#ffffff18;border-radius:8px;padding:.35em 0;font-size:clamp(14px,3vw,28px)}#board div.on{background:#f5c542;color:#222;font-weight:800}#board div.now{background:#c0182f;color:#fff}
-#qr{width:min(220px,50vw);background:#fff;border-radius:10px}
+*{box-sizing:border-box}body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:#0d3b24;color:#fff;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(24px,4vw,40px);color:#f5c542}h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;opacity:.7}
+main{display:grid;gap:12px;max-width:1300px;margin:auto}@media(orientation:landscape) and (min-width:800px){main{grid-template-columns:minmax(300px,2fr) 3fr;align-items:start}}
+section{background:#ffffff12;border-radius:16px;padding:12px;margin-bottom:12px}
+#ball{width:min(260px,60vw);aspect-ratio:1;margin:4px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#f5c542 45%,#c8930f);color:#3a0a10;display:flex;align-items:center;justify-content:center;font-size:min(130px,30vw);font-weight:900;box-shadow:0 8px 24px #0008}
+#ball.idle{font-size:min(90px,20vw)}#ball.pop{animation:pop .7s ease-out}@keyframes pop{0%{transform:scale(.2) rotate(-180deg)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+#meaning{font-size:clamp(22px,3.5vw,40px);font-weight:700;min-height:1.3em;margin-top:8px}#info{opacity:.8;margin-top:4px}
+#recent{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:1.5em}#recent div{background:#ffffff1f;border-radius:10px;padding:6px 8px;width:92px;font-size:12px}#recent b{display:block;font-size:26px;color:#f5c542}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}#board div{background:#ffffff18;border-radius:8px;padding:.3em 0;font-size:clamp(14px,2vw,28px)}#board div.on{background:#f5c542;color:#222;font-weight:800}#board div.now{background:#c0182f;color:#fff;font-weight:800;outline:3px solid #fff}
+#prizes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#prizes div{background:#ffffff18;border-radius:10px;padding:8px 10px;text-transform:capitalize}#prizes div.won{background:#f5c542;color:#222;font-weight:700}#prizes div.next{outline:2px solid #f5c542}
+#codes{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}#codes figure{margin:4px 0}#codes figure[hidden]{display:none}#codes img{width:min(170px,38vw);background:#fff;border-radius:10px}
 </style></head><body>
-<div id="last">–</div><div id="meaning"></div><h2 id="prize"></h2><div id="board"></div>
-<img id="qr" alt="QR per le cartelle"><div>Inquadra per giocare</div><p id="players"></p>
-<script>
+<h1>🎄 Tombola 🎄</h1><main>
+<div><section><div id="ball" class="idle">🎄</div><div id="meaning">Pronti? Si comincia!</div><div id="info"></div></section>
+<section><h3>Ultimi usciti</h3><div id="recent"></div></section>
+<section><h3>Premi</h3><div id="prizes"></div></section></div>
+<div><section><div id="board"></div></section>
+<section><h3>Inquadra per giocare</h3><div id="codes"><figure><img id="qr" alt="QR Wi-Fi"><figcaption>📶 Con il Wi-Fi di casa</figcaption></figure><figure id="wan" hidden><img id="qrwan" alt="QR dati mobili"><figcaption>📱 Con i dati del telefono (4G/5G)</figcaption></figure></div><p id="players"></p></section></div>
+</main><script>
 const $=i=>document.getElementById(i),code=new URLSearchParams(location.search).get("c")||"";
-const cells=Array.from({length:90},(_,i)=>{const d=document.createElement("div");d.textContent=i+1;return d});$("board").append(...cells);
-$("qr").src="/api/tombola/qr?"+new URLSearchParams({c:code});
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const cells=Array.from({length:90},(_,i)=>el("div",i+1));$("board").append(...cells);
+$("qr").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"lan"});
+const PRIZES=[[2,"ambo"],[3,"terno"],[4,"quaterna"],[5,"cinquina"],[15,"tombola"]];
+let shown=null;
+function render(s){
+ if(s.remote&&$("wan").hidden)$("qrwan").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"wan"});$("wan").hidden=!s.remote;
+ const last=s.drawn.length?s.drawn[s.drawn.length-1]:null,key=s.round+":"+s.drawn.length;
+ if(key!==shown){const b=$("ball");b.textContent=last===null?"🎄":last;b.className=last===null?"idle":"";if(last!==null){void b.offsetWidth;b.className="pop"}shown=key}
+ $("meaning").textContent=last===null?"Pronti? Si comincia!":s.meaning;
+ $("info").textContent=s.drawn.length?"Estratti "+s.drawn.length+" di 90":"Inquadrate il QR e scegliete le cartelle";
+ $("recent").replaceChildren(...s.recent.map(r=>{const d=el("div",r.meaning);d.prepend(el("b",r.number));return d}));
+ cells.forEach((c,i)=>c.className=i+1===last?"now":s.drawn.includes(i+1)?"on":"");
+ const top=s.prizes.length?s.prizes[s.prizes.length-1].level:0,next=PRIZES.find(p=>p[0]>top);
+ $("prizes").replaceChildren(...PRIZES.map(([level,label])=>{const w=s.prizes.find(p=>p.level===level);
+  return el("div",w?"🏆 "+label+": "+w.winners.join(", "):label,w?"won":next&&next[0]===level?"next":"")}));
+ $("players").textContent=s.players.length?"Giocatori ("+s.players.length+"): "+s.players.join(", "):""}
 async function refresh(){try{const r=await fetch("/api/tombola/state?"+new URLSearchParams({c:code}));
- if(!r.ok){$("meaning").textContent=r.status===403?await r.text():"Gioco non disponibile";return}const s=await r.json(),last=s.drawn[s.drawn.length-1];
- $("last").textContent=last??"–";$("meaning").textContent=s.meaning;cells.forEach((c,i)=>c.className=i+1===last?"now":s.drawn.includes(i+1)?"on":"");
- $("prize").textContent=s.prizes.map(p=>p.label+": "+p.winners.join(", ")).join(" · ");
- $("players").textContent=s.players.length?"Giocatori: "+s.players.join(", "):""}catch(e){$("meaning").textContent="Collegamento perso, riprovo…"}}
-(async function loop(){await refresh();setTimeout(loop,2000)})();
+ if(!r.ok){$("meaning").textContent=r.status===403?await r.text():"Gioco non disponibile";return}render(await r.json())}catch(e){$("meaning").textContent="Collegamento perso, riprovo…"}}
+(async function loop(){await refresh();setTimeout(loop,1500)})();
 </script></body></html>

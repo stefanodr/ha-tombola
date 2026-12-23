@@ -18,6 +18,9 @@ The Italian Christmas game: numbers are drawn and announced on a speaker (in Ita
 
 If a link does not open when tapped inside Home Assistant, scan the QR code or paste the link in the browser.
 
+## Mobile data
+Enable "Allow playing away from home": the board shows a second QR code using your Nabu Casa or external address.
+
 ## Dashboard
 Replace CODE with the code found in the `tabellone` attribute.
 

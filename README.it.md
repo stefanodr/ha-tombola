@@ -18,6 +18,9 @@ La tombola di Natale: i numeri vengono estratti e annunciati su un altoparlante 
 
 Se un link toccato dentro Home Assistant non si apre, inquadra il QR o incollalo nel browser.
 
+## Dati mobili
+Attiva "Permetti di giocare anche fuori casa": il tabellone mostra un secondo QR con l'indirizzo Nabu Casa o esterno.
+
 ## Dashboard
 Sostituisci CODE con il codice che trovi nell'attributo `tabellone`.
 

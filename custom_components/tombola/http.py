@@ -65,9 +65,10 @@ class ApiView(HomeAssistantView):
     async def get(self, request: web.Request, action: str) -> web.Response:
         manager = _manager(self._hass, request, request.query.get("c", ""))
         if action == "qr":
-            return web.Response(
-                body=await manager.async_qr(), content_type="image/svg+xml"
-            )
+            svg = await manager.async_qr(request.query.get("n") == "wan")
+            if svg is None:
+                raise web.HTTPNotFound
+            return web.Response(body=svg, content_type="image/svg+xml")
         if action != "state":
             raise web.HTTPNotFound
         game = manager.game
@@ -79,6 +80,11 @@ class ApiView(HomeAssistantView):
             "prizes": [{**p, "label": LEVELS[p["level"]]} for p in game.prizes],
             "players": [p["name"] for p in game.players.values()],
             "finished": game.finished,
+            "recent": [
+                {"number": n, "meaning": manager.smorfia[n]}
+                for n in reversed(game.drawn[-6:-1])
+            ],
+            "remote": bool(manager.url("gioca", remote=True)),
         }
         token = request.query.get("t")
         if token in game.players:

@@ -31,6 +31,7 @@ class LastNumber(TombolaEntity, SensorEntity):
             "giocatori": [p["name"] for p in self.manager.game.players.values()],
             "tabellone": self.manager.url("tabellone"),
             "cartelle": self.manager.url("gioca"),
+            "cartelle_remote": self.manager.url("gioca", remote=True) or None,
         }
 
 
