@@ -16,7 +16,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.network import is_cloud_connection
 
 from .const import CONF_ALLOW_REMOTE, DOMAIN
-from .game import LEVELS, GameError
+from .game import LEVELS, GameError, money, win_text
 from .manager import TombolaManager
 
 FRONTEND = Path(__file__).parent / "frontend"
@@ -90,7 +90,27 @@ class ApiView(HomeAssistantView):
             "round": game.round,
             "drawn": game.drawn,
             "meaning": manager.smorfia[number] if number else "",
-            "prizes": [{**p, "label": LEVELS[p["level"]]} for p in game.prizes],
+            "prizes": [
+                {
+                    **p,
+                    "label": LEVELS[p["level"]],
+                    "money": money(p["amount"]) if p.get("amount") else "",
+                    "text": win_text(p),
+                    "share": money(p["amount"] // len(p["winners"]))
+                    if p.get("amount", 0) >= len(p["winners"])
+                    else "",
+                }
+                for p in game.prizes
+            ],
+            "amounts": {
+                LEVELS[k]: money(v) for k, v in game.amounts().items() if v
+            },
+            "pot": money(sum(game.amounts().values())) if game.total() else "",
+            "stake": money(game.stake) if game.stake and not game.pool else "",
+            "avatars": {
+                p["name"]: p.get("avatar", "") for p in game.players.values()
+            },
+            "phrase": manager.phrase(number) if number else "",
             "players": [p["name"] for p in game.players.values()],
             "finished": game.finished,
             "recent": [
@@ -105,6 +125,8 @@ class ApiView(HomeAssistantView):
                 "interval": manager.interval,
                 "version": manager.version,
                 "auto_wins": manager.auto_wins,
+                "pool": game.pool / 2,
+                "stake": game.stake / 2,
             }
         token = request.query.get("t")
         if token in game.players:
@@ -120,7 +142,11 @@ class ApiView(HomeAssistantView):
             manager = _manager(self._hass, request, body.get("c", ""))
             game = manager.game
             if action == "join":
-                token = game.join(str(body.get("name", "")), int(body.get("cards", 1)))
+                token = game.join(
+                    str(body.get("name", "")),
+                    int(body.get("cards", 1)),
+                    str(body.get("avatar", "")),
+                )
                 await manager.async_changed()
                 return self.json({"token": token})
             if action == "mark":

@@ -8,7 +8,15 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.tombola.game import Game, GameError, make_card
+from custom_components.tombola.game import (
+    Game,
+    GameError,
+    make_card,
+    money,
+    split_pool,
+    spoken_money,
+    win_text,
+)
 from custom_components.tombola.smorfia import SMORFIA
 
 
@@ -26,6 +34,15 @@ def test_cards_and_smorfia():
             numbers = [n for n in values if n]
             assert numbers and numbers == sorted(numbers)
             assert all(min(n // 10, 8) == col for n in numbers)
+
+
+def test_pool():
+    for units in range(5, 2001):
+        parts = list(split_pool(units).values())
+        assert sum(parts) == units and min(parts) >= 1 and parts == sorted(parts)
+        assert units < 15 or len(set(parts)) == 5
+    assert spoken_money(3) == "1 euro e 50 centesimi" and money(3) == "1,50 €"
+    assert "a testa" in win_text({"level": 2, "winners": ["A", "B"], "amount": 4})
 
 
 def test_prizes():
@@ -47,7 +64,34 @@ def test_prizes():
         game.draw()
 
 
-async def test_integration(hass, hass_client_no_auth, hass_storage):
+def test_money():
+    for units in range(0, 400):
+        parts = list(split_pool(units).values())
+        assert sum(parts) == units and parts == sorted(parts)
+        if units >= 15:
+            assert len(set(parts)) == 5
+    game = Game()
+    anna = game.join("Anna", 3)
+    game.join("Bruno", 6)
+    assert game.stake == 1 and game.total() == 9  # 9 cards at 50 cents
+    game.draw()
+    assert game.locked == 9
+    with pytest.raises(GameError):
+        game.join("Carla", 1)
+    with pytest.raises(GameError):
+        game.set_stake(1)
+    # Prizes nobody took go to the tombola: the whole pool is paid.
+    game.drawn = [n for row in game.players[anna]["cards"][0] for n in row if n]
+    assert game.claim(anna)["prize"]["amount"] == 9
+    game.new_game()
+    game.set_stake(1)
+    assert game.total() == 18
+    game.set_pool(20)
+    assert game.total() == 40
+
+
+async def test_integration(hass, hass_client_no_auth, hass_storage, monkeypatch):
+    monkeypatch.setattr("custom_components.tombola.manager.CLAIM_WAIT", 0)
     speak = async_mock_service(hass, "tts", "speak")
     hass.config.components.add("tts")
     hass.config.internal_url = "http://192.168.1.10:8123"
@@ -91,8 +135,9 @@ async def test_integration(hass, hass_client_no_auth, hass_storage):
     reply = await client.post("/api/tombola/claim", json={"c": code, "t": token})
     assert reply.status == 200 and (await reply.json())["level"] == 5
     await hass.async_block_till_done()
-    assert hass.states.get("switch.tombola_automatica").state == "off"
+    assert hass.states.get("switch.tombola_automatica").state == "on"  # goes on
     assert hass.states.get("sensor.tombola_ultimo_premio").state == "cinquina"
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.tombola_automatica"}, blocking=True)
 
     # Reload keeps the game.
     assert await hass.config_entries.async_reload(entry.entry_id)
@@ -155,6 +200,38 @@ async def test_integration(hass, hass_client_no_auth, hass_storage):
     await hass.services.async_call("tombola", "draw", {}, blocking=True)
     assert manager.game.prizes[-1]["winners"] == ["Anna", "Bruno"]
     assert "Anna e Bruno hanno fatto" in speak[-1].data["message"]
+
+    # Prize pool, avatars and the delay before announcing.
+    assert await press("new_game") == 200
+    assert await press("pool:-1") == 409 and await press("pool:nan") == 409
+    assert await press("pool:20") == 200
+    manager.game.players = {}
+    reply = await client.post("/api/tombola/join", json={"c": code, "name": "Carla", "cards": 1, "avatar": "👵"})
+    carla = (await reply.json())["token"]
+    row = [n for n in manager.game.players[carla]["cards"][0][0] if n]
+    state = await (await client.get(f"/api/tombola/state?c={code}&t={carla}")).json()
+    assert state["avatars"] == {"Carla": "👵"} and state["amounts"]["ambo"] == "1,50 €"
+    monkeypatch.setattr("custom_components.tombola.manager.CLAIM_WAIT", 0.3)
+    manager.game.drawn = [n for n in range(1, 91) if n not in row[1:]]
+    draw = hass.async_create_task(hass.services.async_call("tombola", "draw", {}, blocking=True))
+    await asyncio.sleep(0.1)
+    assert not manager.game.prizes  # not said yet: the player can declare it
+    reply = await client.post("/api/tombola/claim", json={"c": code, "t": carla})
+    assert "Carla ha fatto" in (await reply.json())["text"]
+    await draw
+    assert len(manager.game.prizes) == 1
+
+    # The automatic draw goes on by itself after a win.
+    monkeypatch.setattr("custom_components.tombola.manager.CLAIM_WAIT", 0)
+    monkeypatch.setattr("custom_components.tombola.manager.WIN_PAUSE", 0.2)
+    assert await press("new_game") == 200
+    row = [n for n in manager.game.players[carla]["cards"][0][0] if n]
+    manager.game.drawn = [n for n in range(1, 91) if n not in row[1:]]
+    await manager.async_start_auto()
+    await asyncio.sleep(0.6)
+    assert manager.auto and manager.game.prizes and len(manager.game.drawn) >= 88
+    manager.async_stop_auto()
+    await hass.async_block_till_done()
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == "form"

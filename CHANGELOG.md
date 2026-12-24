@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.0
+### English
+- Audio on each player's phone (phone's own voice), switched on and off from the card page.
+- Prize pool in euros, split between the five prizes (at least 50 cents each) and announced with the winner.
+- Price per card (default 0.50 €): the pool is built from the cards sold, or set by hand.
+- Final ranking on screen after the tombola.
+- Optional avatar for each player, shown on the board.
+- The game waits 6 seconds before announcing a win, so the winner can declare it first.
+- The automatic draw now restarts by itself 10 seconds after a win.
+
+### Italiano
+- Audio sul telefono di ogni giocatore (con la voce del telefono), attivabile dalla pagina delle cartelle.
+- Montepremi in euro diviso tra i cinque premi (minimo 50 centesimi) e annunciato con il vincitore.
+- Puntata a cartella (default 0,50 €): il montepremi si forma dalle cartelle, oppure si imposta a mano.
+- Classifica finale a schermo dopo la tombola.
+- Avatar facoltativo per ogni giocatore, mostrato sul tabellone.
+- Il gioco aspetta 6 secondi prima di annunciare una vincita, così il vincitore può dichiararla.
+- L'estrazione automatica riparte da sola 10 secondi dopo una vincita.
+
 ## 1.4.0
 ### English
 - Board page: dedicated player list with the prizes won by each one, and a large on-screen alert for every win.

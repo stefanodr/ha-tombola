@@ -19,6 +19,7 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 
 from .const import (
+    CLAIM_WAIT,
     CONF_ALLOW_REMOTE,
     CONF_BASE_URL,
     CONF_PLAYER,
@@ -26,8 +27,9 @@ from .const import (
     DEFAULT_INTERVAL,
     DOMAIN,
     SMORFIA_FILE,
+    WIN_PAUSE,
 )
-from .game import LEVELS, Game, GameError
+from .game import Game, GameError, win_text
 from .smorfia import DEFAULT_VERSION, SMORFIA, VERSIONS
 
 _LOGGER = logging.getLogger(__name__)
@@ -63,6 +65,8 @@ class TombolaManager:
         self._listeners: list[Callable[[], None]] = []
         self._speak_lock = asyncio.Lock()
         self._auto_task: asyncio.Task | None = None
+        self._draw_lock = asyncio.Lock()
+        self._win_time: float = 0
         self.interval: int = DEFAULT_INTERVAL
         self.game = Game()
         self.version: str = DEFAULT_VERSION
@@ -153,6 +157,13 @@ class TombolaManager:
                 self.async_stop_auto()
             else:
                 await self.async_start_auto()
+        elif command.startswith(("pool:", "stake:")):
+            kind, _, value = command.partition(":")
+            try:
+                euros = float(value.replace(",", "."))
+                await getattr(self, f"async_set_{kind}")(euros)
+            except (ValueError, OverflowError) as err:
+                raise GameError("Importo non valido") from err
         elif command.startswith("version:"):
             await self.async_set_version(command.partition(":")[2])
         elif command == "auto_wins":
@@ -197,21 +208,42 @@ class TombolaManager:
     def phrase(self, number: int) -> str:
         return f"{number}: {self.smorfia[number]}!"
 
-    async def async_draw(self) -> None:
+    async def async_set_pool(self, euros: float) -> None:
         try:
-            number = self.game.draw()
+            self.game.set_pool(euros)
         except GameError as err:
             raise HomeAssistantError(str(err)) from err
-        phrase = self.phrase(number)
-        win = self.game.check_wins() if self.auto_wins else None
-        if win:
-            self.async_stop_auto()
         await self.async_changed()
-        await self.async_say(phrase)
-        if win:
-            names = " e ".join(win["winners"])
-            verb = "hanno" if len(win["winners"]) > 1 else "ha"
-            await self.async_say(f"{names} {verb} fatto {LEVELS[win['level']]}!")
+
+    async def async_set_stake(self, euros: float) -> None:
+        try:
+            self.game.set_stake(euros)
+        except GameError as err:
+            raise HomeAssistantError(str(err)) from err
+        await self.async_changed()
+
+    async def async_draw(self) -> None:
+        async with self._draw_lock:
+            try:
+                number = self.game.draw()
+            except GameError as err:
+                raise HomeAssistantError(str(err)) from err
+            current = self.game.round
+            await self.async_changed()
+            await self.async_say(self.phrase(number))
+            if not self.auto_wins or not self.game.pending():
+                return
+            # Give the winner the time to say it first.
+            await asyncio.sleep(CLAIM_WAIT)
+            if current != self.game.round:
+                return
+            prizes = self.game.settle()
+            if not prizes:
+                return
+            self._win_time = self.hass.loop.time()
+            await self.async_changed()
+            for prize in prizes:
+                await self.async_say(win_text(prize))
 
     async def async_repeat(self) -> None:
         if self.game.drawn:
@@ -236,14 +268,14 @@ class TombolaManager:
 
     async def async_claim(self, token: str) -> dict[str, Any]:
         win = self.game.claim(token)
-        self.async_stop_auto()
+        self._win_time = self.hass.loop.time()
         await self.async_changed()
-        message = f"{win['name']} ha fatto {LEVELS[win['level']]}!"
+        text = win_text(win.pop("prize"))
         # Do not keep the phone waiting for the speaker.
         self.entry.async_create_background_task(
-            self.hass, self.async_say(message), "tombola_win"
+            self.hass, self.async_say(text), "tombola_win"
         )
-        return win
+        return {**win, "text": text}
 
     @property
     def auto(self) -> bool:
@@ -267,12 +299,25 @@ class TombolaManager:
         for listener in list(self._listeners):
             listener()
 
+    async def _async_wait_next(self, started: float) -> None:
+        """Wait the interval, or a fixed pause if somebody has just won."""
+        normal = self.hass.loop.time() + self.interval
+        while True:
+            won = self._win_time >= started
+            left = (self._win_time + WIN_PAUSE if won else normal) - (
+                self.hass.loop.time()
+            )
+            if left <= 0:
+                return
+            await asyncio.sleep(min(left, 0.5))
+
     async def _auto_loop(self) -> None:
         try:
             while not self.game.finished:
                 # Shield: pausing must not cut an announcement in progress.
+                started = self.hass.loop.time()
                 await asyncio.shield(self.async_draw())
-                await asyncio.sleep(self.interval)
+                await self._async_wait_next(started)
         finally:
             if self._auto_task is asyncio.current_task():
                 self.async_stop_auto()

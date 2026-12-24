@@ -10,6 +10,8 @@ The Italian Christmas game in Home Assistant: numbers are drawn and announced on
 - 1 to 6 cards per player on any phone, no app and no account
 - Wins (ambo, terno, quaterna, cinquina, tombola) detected, announced and shown on screen
 - Full-screen board with animated number, latest numbers, prizes, player list and QR codes
+- Audio on each player's phone, optional avatars
+- Prize pool in euros split between the five prizes
 - Control page to run the game from any browser at home
 - QR codes for home Wi-Fi and for mobile data (Nabu Casa or external address)
 
@@ -22,7 +24,13 @@ The Italian Christmas game in Home Assistant: numbers are drawn and announced on
 1. Open the board: its link is the `tabellone` attribute of `sensor.tombola_ultimo_numero`.
 2. Players scan the QR code, type a name, choose their cards and tap the numbers that come out.
 3. Press **Draw** or turn on the automatic draw.
-4. Each win pauses the automatic draw.
+4. After a win the automatic draw restarts by itself after 10 seconds.
+
+The winner has 4 seconds to press "Ho vinto!" before the game announces the win.
+
+**Audio:** the "Audio" button on the card page reads numbers and wins with the phone's voice. It needs the screen on.
+
+**Prize pool:** set it on the control page or with `number.tombola_montepremi` (2.50 € or more, 0 to disable). Higher prizes are never smaller; prizes nobody takes go to the tombola.
 
 With **Detect wins** on (default) you do not need to do anything: the winner is announced. With it off, players press "Ho vinto!" and the game checks their cards.
 
@@ -50,11 +58,17 @@ If a link does not open when tapped inside Home Assistant, scan the QR code or p
 | `switch.tombola_automatica` | Automatic draw |
 | `switch.tombola_segnala_vincite` | Detect wins |
 | `number.tombola_intervallo` | Seconds between draws |
+| `number.tombola_montepremi` | Prize pool in euros |
 | `select.tombola_versione` | `classica`, `divertente`, `assurda` |
 | `sensor.tombola_ultimo_numero` | Last number; links to the pages |
 | `sensor.tombola_ultimo_premio` | Last prize and winners |
 
 Actions: `tombola.draw`, `tombola.repeat`, `tombola.new_game`, `tombola.remove_players`, `tombola.remove_player` (field `name`).
+
+## Prize pool and audio
+Each card costs 0.50 € (`number.tombola_puntata`, 0 to play without money). The pool is the total of the cards, or the fixed amount of `number.tombola_montepremi` (0 = automatic). It is split between the prizes in steps of 50 cents; prizes nobody takes go to the tombola. It can only be changed before the first draw, and with money at stake nobody joins a game already started.
+
+The **Audio** button on the card page makes the phone read numbers and wins with its own voice, while the screen is on.
 
 ## Dashboard
 Replace CODE with the code found in the `tabellone` attribute. Use a view of type *Panel* to give the board the whole width.

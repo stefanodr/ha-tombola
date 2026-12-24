@@ -17,7 +17,7 @@ h1{margin:0 0 1vh;font-size:5vh}h3{font-size:1.8vh;margin:0 0 .5vh}
 main{flex:1;min-height:0;width:100%;max-width:none;display:grid;grid-template-columns:25vw minmax(0,1fr);gap:1vh;align-items:stretch}
 main>div{min-height:0;min-width:0}section{margin:0;padding:1vh;border-radius:1.5vh}
 main>div:first-child{display:flex;flex-direction:column;gap:1vh}main>div:first-child>section:first-child{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-#ball,#ball.idle{width:34vh;height:34vh;width:min(34vh,21vw);height:min(34vh,21vw);flex:none;margin:0 auto;font-size:17vh;font-size:min(17vh,11vw)}#ball.idle{font-size:12vh;font-size:min(12vh,7vw)}
+#ball,#ball.idle{width:27vh;height:27vh;width:min(27vh,19vw);height:min(27vh,19vw);flex:none;margin:0 auto;font-size:14vh;font-size:min(14vh,10vw)}#ball.idle{font-size:12vh;font-size:min(12vh,7vw)}
 #meaning{font-size:5vh;font-size:min(5vh,2.6vw);margin-top:1vh}#info{font-size:2.2vh;font-size:min(2.2vh,1.4vw)}
 #recent{flex-wrap:nowrap;min-height:8vh}#recent div{width:auto;flex:1;min-width:0;padding:.5vh;font-size:1.5vh;font-size:min(1.5vh,.9vw);overflow:hidden}#recent b{font-size:3.5vh;font-size:min(3.5vh,2vw)}
 #prizes div{padding:.6vh .6vw;font-size:2vh;font-size:min(2vh,1.2vw)}
@@ -27,26 +27,33 @@ main>div:last-child>section{min-height:0;overflow:auto}
 #codes{flex-direction:column;align-items:center;gap:1vh}#codes figure{margin:0;font-size:1.8vh;font-size:min(1.8vh,1.2vw)}#codes img{width:31vh;width:min(31vh,14vw)}#players{font-size:2vh;font-size:min(2vh,1.2vw)}}
 #controls{display:flex;justify-content:center;flex-wrap:wrap;margin-top:8px}#controls[hidden]{display:none}
 #controls button{font:inherit;font-weight:700;margin:4px;padding:10px 18px;border:0;border-radius:14px;background:#1f4f37;color:#fff;touch-action:manipulation;-webkit-appearance:none}
-#controls select{-webkit-appearance:none;appearance:none;text-align:center;font:inherit;font-weight:700;margin:4px;padding:8px;border:0;border-radius:14px;background:#1f4f37;color:#fff}#controls button.main{background:#f5c542;color:#3a0a10}#controls button.on{background:#c0182f}#controls button:disabled{opacity:.5}#controls span{align-self:center;margin:0 6px;color:#f5c542;font-weight:800}
-@media(orientation:landscape) and (min-width:560px){#controls{flex:none;margin-top:1vh}#controls button,#controls select{margin:.3vh .3vw;padding:1vh .9vw;font-size:2.4vh}}
+#controls select{-webkit-appearance:none;appearance:none;text-align:center;font:inherit;font-weight:700;margin:4px;padding:8px;border:0;border-radius:14px;background:#1f4f37;color:#fff}#controls input{font:inherit;font-weight:700;width:6em;margin:4px;padding:8px;border:0;border-radius:14px;text-align:center}#controls button.main{background:#f5c542;color:#3a0a10}#controls button.on{background:#c0182f}#controls button:disabled{opacity:.5}#controls span{align-self:center;margin:0 6px;color:#f5c542;font-weight:800}
+@media(orientation:landscape) and (min-width:560px){#controls{flex:none;margin-top:1vh}#controls button,#controls select,#controls input{margin:.3vh .2vw;padding:1vh .6vw;font-size:2.3vh;font-size:min(2.3vh,1.05vw)}#controls input{width:4.5em}#controls span{margin:0 .3vw;font-size:min(2.3vh,1.05vw)}}
 #players div{display:inline-block;margin:3px;padding:6px 10px;border-radius:10px;background:#ffffff18;font-weight:700}#players div.won{background:#f5c542;color:#222}#players small{display:block;font-weight:400;text-transform:capitalize}
 #win{position:fixed;top:0;left:0;width:100%;height:100%;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9}#win[hidden]{display:none}
-#win>div{background:#c0182f;border:6px solid #f5c542;border-radius:24px;padding:4vh 6vw;max-width:90vw;animation:pop .7s ease-out}#win .cup{font-size:14vh}#winname{font-size:8vh;font-weight:900}#winprize{font-size:6vh;color:#f5c542;font-weight:800;text-transform:uppercase}
+#win>div{background:#c0182f;border:6px solid #f5c542;border-radius:24px;padding:4vh 6vw;max-width:90vw;animation:pop .7s ease-out}#win .cup{font-size:14vh}#winname{font-size:8vh;font-weight:900}#winmoney{font-size:7vh;font-weight:900}#winprize{font-size:6vh;color:#f5c542;font-weight:800;text-transform:uppercase}
 @media(orientation:landscape) and (min-width:560px){
 #side{display:flex;flex-direction:column;min-height:0}#side>section:first-child{flex:none;margin-bottom:1vh}#people{flex:1;min-height:0;overflow:auto}
-#side #codes{gap:.5vh}#side #codes img{width:23vh;width:min(23vh,14vw)}#players div{margin:.3vh;padding:.5vh .6vw;font-size:2vh;font-size:min(2vh,1.3vw)}}
+#side #codes{gap:.5vh}#side #codes img{width:20vh;width:min(20vh,13vw)}#players div{margin:.3vh;padding:.5vh .6vw;font-size:2vh;font-size:min(2vh,1.3vw)}}
+#pot{margin-top:6px;font-weight:800;color:#f5c542}
+#final{position:fixed;top:0;left:0;width:100%;height:100%;background:#000c;display:flex;align-items:center;justify-content:center;z-index:8}#final[hidden]{display:none}
+#final>div{background:#0d3b24;border:5px solid #f5c542;border-radius:20px;padding:2vh 3vw;max-width:94vw;max-height:92vh;overflow:auto}
+#final h2{margin:0 0 1vh;color:#f5c542;font-size:5vh}#final table{border-collapse:collapse;width:100%;font-size:3.2vh;text-transform:none}#final td,#final th{border-bottom:1px solid #ffffff30;padding:.8vh 2vw;text-align:left}#final th{color:#f5c542}
+#final button{font:inherit;font-weight:700;margin-top:2vh;padding:1vh 3vw;border:0;border-radius:12px;background:#f5c542;color:#3a0a10}
 </style></head><body>
 <h1>🎄 Tombola 🎄</h1><main>
 <div><section><div id="ball" class="idle">🎄</div><div id="meaning">Pronti? Si comincia!</div><div id="info"></div></section>
 <section><h3>Ultimi usciti</h3><div id="recent"></div></section>
-<section><h3>Premi</h3><div id="prizes"></div></section></div>
+<section><h3>Premi</h3><div id="prizes"></div><div id="pot"></div></section></div>
 <div><section><div id="board"></div></section>
 <div id="side"><section><h3>Inquadra per giocare</h3><div id="codes"><figure><img id="qr" alt="QR Wi-Fi"><figcaption>📶 Con il Wi-Fi di casa</figcaption></figure><figure id="wan" hidden><img id="qrwan" alt="QR dati mobili"><figcaption>📱 Con i dati del telefono (4G/5G)</figcaption></figure></div></section>
 <section id="people"><h3 id="count">Giocatori</h3><div id="players"></div></section></div></div>
-</main><div id="win" hidden><div><div class="cup">🏆</div><div id="winname"></div><div id="winprize"></div></div></div><nav id="controls" hidden>
+</main><div id="final" hidden><div><h2>🎉 Classifica finale</h2><table><thead><tr><th>Giocatore</th><th>Vincita</th><th>Importo</th></tr></thead><tbody id="rows"></tbody></table><button id="closefinal">Chiudi</button></div></div><div id="win" hidden><div><div class="cup">🏆</div><div id="winname"></div><div id="winprize"></div><div id="winmoney"></div></div></div><nav id="controls" hidden>
 <button class="main" data-cmd="draw">🎲 Estrai</button><button data-cmd="repeat">🔁 Ripeti</button><button data-cmd="auto" id="auto">▶ Automatica</button>
 <button data-cmd="faster">−</button><span id="interval"></span><button data-cmd="slower">+</button>
 <button data-cmd="auto_wins" id="wins"></button><select id="version" aria-label="Versione"><option value="classica">Classica</option><option value="divertente">Divertente</option><option value="assurda">Assurda</option></select>
+<input id="stake" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Puntata a cartella in euro" placeholder="€"><button id="setstake">🎫 Puntata</button>
+<input id="pool" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Montepremi fisso in euro" placeholder="auto"><button id="setpool">💶 Montepremi</button>
 <button data-cmd="new_game" data-ask="Iniziare una nuova partita?">♻ Nuova partita</button><button data-cmd="remove_players" data-ask="Rimuovere tutti i giocatori?">👥 Rimuovi giocatori</button>
 </nav><script>
 const $=i=>document.getElementById(i),params=new URLSearchParams(location.search),code=params.get("c")||"",key=params.get("k")||"";
@@ -56,12 +63,20 @@ $("qr").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"lan"});
 const PRIZES=[[2,"ambo"],[3,"terno"],[4,"quaterna"],[5,"cinquina"],[15,"tombola"]];
 const fill=(box,items)=>{box.textContent="";items.forEach(i=>box.appendChild(i))};
 let shown=null,seen=null,timer=null;
-function celebrate(p){$("winname").textContent=p.winners.join(", ");$("winprize").textContent=(p.winners.length>1?"hanno":"ha")+" fatto "+p.label+"!";
+let faces={},closed=null;
+$("closefinal").onclick=()=>{closed=$("final").dataset.round;$("final").hidden=true};
+function ranking(s){const over=s.prizes.some(p=>p.level===15),box=$("final");box.dataset.round=s.round;
+ box.hidden=!over||closed===String(s.round)||!$("win").hidden;if(!over)return;
+ const rows=[];s.prizes.forEach(p=>p.winners.forEach(n=>{const tr=el("tr","");[who(n),p.label.charAt(0).toUpperCase()+p.label.slice(1),p.share||"–"].forEach(v=>tr.appendChild(el("td",v)));rows.push(tr)}));
+ fill($("rows"),rows)}
+const who=n=>(faces[n]?faces[n]+" ":"")+n;
+function celebrate(p){$("winname").textContent=p.winners.map(who).join(", ");$("winmoney").textContent=p.money?(p.winners.length>1?"da dividere: ":"vince ")+p.money:"";$("winprize").textContent=(p.winners.length>1?"hanno":"ha")+" fatto "+p.label+"!";
  $("win").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("win").hidden=true,8000)}
 $("win").onclick=()=>$("win").hidden=true;
 function render(s){
+ faces=s.avatars||{};
  $("controls").hidden=!s.admin;
- if(s.admin){$("auto").className=s.admin.auto?"on":"";$("auto").textContent=s.admin.auto?"⏸ Pausa":"▶ Automatica";$("interval").textContent=s.admin.interval+" s";$("wins").textContent=s.admin.auto_wins?"🔔 Vincite: sì":"🔕 Vincite: no";if(document.activeElement!==$("version"))$("version").value=s.admin.version}
+ if(s.admin){$("auto").className=s.admin.auto?"on":"";$("auto").textContent=s.admin.auto?"⏸ Pausa":"▶ Automatica";$("interval").textContent=s.admin.interval+" s";$("wins").textContent=s.admin.auto_wins?"🔔 Vincite: sì":"🔕 Vincite: no";if(document.activeElement!==$("version"))$("version").value=s.admin.version;if(document.activeElement!==$("pool"))$("pool").value=s.admin.pool||"";if(document.activeElement!==$("stake"))$("stake").value=s.admin.stake}
  if(s.remote&&$("wan").hidden)$("qrwan").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"wan"});$("wan").hidden=!s.remote;
  const last=s.drawn.length?s.drawn[s.drawn.length-1]:null,key=s.round+":"+s.drawn.length;
  if(key!==shown){const b=$("ball");b.textContent=last===null?"🎄":last;b.className=last===null?"idle":"";if(last!==null){void b.offsetWidth;b.className="pop"}shown=key}
@@ -71,20 +86,24 @@ function render(s){
  cells.forEach((c,i)=>c.className=i+1===last?"now":s.drawn.includes(i+1)?"on":"");
  const top=s.prizes.length?s.prizes[s.prizes.length-1].level:0,next=PRIZES.find(p=>p[0]>top);
  fill($("prizes"),PRIZES.map(([level,label])=>{const w=s.prizes.find(p=>p.level===level);
-  return el("div",w?"🏆 "+label+": "+w.winners.join(", "):label,w?"won":next&&next[0]===level?"next":"")}));
+  const a=(s.amounts||{})[label];return el("div",w?"🏆 "+label+": "+w.winners.map(who).join(", ")+(w.money?" · "+w.money:""):label+(a?" · "+a:""),w?"won":next&&next[0]===level?"next":"")}));
+ $("pot").textContent=s.pot?"Montepremi "+s.pot+(s.stake?" · "+s.stake+" a cartella":""):"";
  $("count").textContent="Giocatori ("+s.players.length+")";
- fill($("players"),s.players.map(n=>{const won=s.prizes.filter(p=>p.winners.indexOf(n)>=0).map(p=>p.label),d=el("div",n,won.length?"won":"");
+ fill($("players"),s.players.map(n=>{const won=s.prizes.filter(p=>p.winners.indexOf(n)>=0).map(p=>p.label),d=el("div",who(n),won.length?"won":"");
   if(won.length)d.appendChild(el("small","🏆 "+won.join(", ")));return d}));
  // Celebrate only wins that happen while the page is open.
  const wins=s.round+":"+s.prizes.map(p=>p.level+"-"+p.winners.length).join();
- if(seen!==null&&wins!==seen){if(s.prizes.length)celebrate(s.prizes[s.prizes.length-1]);else $("win").hidden=true}seen=wins}
+ if(seen!==null&&wins!==seen){if(s.prizes.length)celebrate(s.prizes[s.prizes.length-1]);else $("win").hidden=true}seen=wins;ranking(s)}
 async function refresh(){try{const r=await fetch("/api/tombola/state?"+new URLSearchParams({c:code,k:key}));
  if(!r.ok){$("meaning").textContent=r.status===403?await r.text():"Gioco non disponibile";return}render(await r.json())}catch(e){$("meaning").textContent="Collegamento perso, riprovo…"}}
-Array.from($("controls").querySelectorAll("button")).forEach(b=>b.onclick=async()=>{
+Array.from($("controls").querySelectorAll("button[data-cmd]")).forEach(b=>b.onclick=async()=>{
  if(b.dataset.ask&&!confirm(b.dataset.ask))return;b.disabled=true;
  try{const r=await fetch("/api/tombola/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,k:key,cmd:b.dataset.cmd})});
   if(!r.ok){let d={};try{d=await r.json()}catch(e){}alert(d.message||"Comando non riuscito")}await refresh()}catch(e){alert("Collegamento perso")}b.disabled=false});
 $("version").onchange=async()=>{const v=$("version");v.blur();
  try{await fetch("/api/tombola/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,k:key,cmd:"version:"+v.value})});await refresh()}catch(e){alert("Collegamento perso")}};
+["pool","stake"].forEach(kind=>{$("set"+kind).onclick=async()=>{
+ try{const r=await fetch("/api/tombola/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,k:key,cmd:kind+":"+($(kind).value||0)})});
+  if(!r.ok){let d={};try{d=await r.json()}catch(e){}alert(d.message||"Importo non valido")}$(kind).blur();await refresh()}catch(e){alert("Collegamento perso")}}});
 (async function loop(){await refresh();setTimeout(loop,1500)})();
 </script></body></html>

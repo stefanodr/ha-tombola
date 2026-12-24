@@ -53,6 +53,12 @@
     "number": {
       "intervallo": {
         "name": "Intervallo"
+      },
+      "montepremi": {
+        "name": "Montepremi"
+      },
+      "puntata": {
+        "name": "Puntata a cartella"
       }
     },
     "sensor": {

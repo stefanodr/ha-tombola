@@ -53,6 +53,12 @@
     "number": {
       "intervallo": {
         "name": "Interval"
+      },
+      "montepremi": {
+        "name": "Prize pool"
+      },
+      "puntata": {
+        "name": "Price per card"
       }
     },
     "sensor": {

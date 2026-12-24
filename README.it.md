@@ -10,6 +10,8 @@ La tombola di Natale in Home Assistant: i numeri vengono estratti e annunciati s
 - Da 1 a 6 cartelle per giocatore su qualsiasi telefono, senza app né account
 - Vincite (ambo, terno, quaterna, cinquina, tombola) riconosciute, annunciate e mostrate a schermo
 - Tabellone a tutto schermo con numero animato, ultimi usciti, premi, elenco giocatori e QR code
+- Audio sul telefono di ogni giocatore, avatar facoltativi
+- Montepremi in euro diviso tra i cinque premi
 - Pagina di regia per gestire la partita da qualsiasi browser di casa
 - QR code per il Wi-Fi di casa e per i dati mobili (Nabu Casa o indirizzo esterno)
 
@@ -22,7 +24,13 @@ La tombola di Natale in Home Assistant: i numeri vengono estratti e annunciati s
 1. Apri il tabellone: il link è l'attributo `tabellone` di `sensor.tombola_ultimo_numero`.
 2. I giocatori inquadrano il QR, scrivono il nome, scelgono le cartelle e toccano i numeri usciti.
 3. Premi **Estrai** o attiva l'estrazione automatica.
-4. A ogni vincita l'estrazione automatica va in pausa.
+4. Dopo una vincita l'estrazione automatica riparte da sola dopo 10 secondi.
+
+Il vincitore ha 4 secondi per premere "Ho vinto!" prima che il gioco annunci la vincita.
+
+**Audio:** il pulsante "Audio" nella pagina delle cartelle legge numeri e vincite con la voce del telefono. Lo schermo deve restare acceso.
+
+**Montepremi:** si imposta dalla pagina di regia o con `number.tombola_montepremi` (da 2,50 € in su, 0 per toglierlo). I premi più alti non sono mai più piccoli; quelli non assegnati vanno alla tombola.
 
 Con **Segnala vincite** acceso (di default) non serve fare nulla: il vincitore viene annunciato. Se è spento, il giocatore preme "Ho vinto!" e il gioco controlla le sue cartelle.
 
@@ -50,11 +58,17 @@ Se un link toccato dentro Home Assistant non si apre, inquadra il QR o incollalo
 | `switch.tombola_automatica` | Estrazione automatica |
 | `switch.tombola_segnala_vincite` | Segnala vincite |
 | `number.tombola_intervallo` | Secondi tra le estrazioni |
+| `number.tombola_montepremi` | Montepremi in euro |
 | `select.tombola_versione` | `classica`, `divertente`, `assurda` |
 | `sensor.tombola_ultimo_numero` | Ultimo numero; link alle pagine |
 | `sensor.tombola_ultimo_premio` | Ultimo premio e vincitori |
 
 Azioni: `tombola.draw`, `tombola.repeat`, `tombola.new_game`, `tombola.remove_players`, `tombola.remove_player` (campo `name`).
+
+## Montepremi e audio
+Ogni cartella costa 0,50 € (`number.tombola_puntata`, 0 per giocare senza soldi). Il montepremi è il totale delle cartelle, oppure la cifra fissa di `number.tombola_montepremi` (0 = automatico). Viene diviso tra i premi a scaglioni di 50 centesimi; i premi non assegnati vanno alla tombola. Si cambia solo prima della prima estrazione, e con soldi in gioco non si entra a partita iniziata.
+
+Il pulsante **Audio** sulla pagina delle cartelle fa leggere numeri e vincite al telefono con la sua voce, a schermo acceso.
 
 ## Dashboard
 Sostituisci CODE con il codice che trovi nell'attributo `tabellone`. Usa una vista di tipo *Pannello* per dare al tabellone tutta la larghezza.
