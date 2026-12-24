@@ -45,6 +45,9 @@
     "switch": {
       "automatica": {
         "name": "Estrazione automatica"
+      },
+      "segnala_vincite": {
+        "name": "Segnala vincite"
       }
     },
     "number": {
@@ -58,6 +61,16 @@
       },
       "ultimo_premio": {
         "name": "Ultimo premio"
+      }
+    },
+    "select": {
+      "versione": {
+        "name": "Versione smorfia",
+        "state": {
+          "classica": "Classica",
+          "divertente": "Divertente",
+          "assurda": "Assurda"
+        }
       }
     }
   },

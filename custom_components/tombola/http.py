@@ -100,7 +100,12 @@ class ApiView(HomeAssistantView):
             "remote": bool(manager.url("gioca", remote=True)),
         }
         if _is_admin(self._hass, request, manager, request.query.get("k", "")):
-            state["admin"] = {"auto": manager.auto, "interval": manager.interval}
+            state["admin"] = {
+                "auto": manager.auto,
+                "interval": manager.interval,
+                "version": manager.version,
+                "auto_wins": manager.auto_wins,
+            }
         token = request.query.get("t")
         if token in game.players:
             state["me"] = game.players[token]

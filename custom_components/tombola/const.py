@@ -1,7 +1,7 @@
 """Constants for the Tombola integration."""
 
 DOMAIN = "tombola"
-PLATFORMS = ["button", "number", "sensor", "switch"]
+PLATFORMS = ["button", "number", "select", "sensor", "switch"]
 CONF_PLAYER = "media_player"
 CONF_TTS = "tts_entity"
 CONF_ALLOW_REMOTE = "allow_remote"

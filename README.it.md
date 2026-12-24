@@ -24,6 +24,9 @@ Attiva "Permetti di giocare anche fuori casa": il tabellone mostra un secondo QR
 ## Pagina di regia
 L'attributo `regia` di `sensor.tombola_ultimo_numero` apre il tabellone con i comandi. Funziona solo dalla rete locale. Non condividerlo con i giocatori.
 
+## Versioni e vincite
+`select.tombola_versione` sceglie tra Classica, Divertente e Assurda. Con `switch.tombola_segnala_vincite` acceso le vincite sono annunciate da sole.
+
 ## Dashboard
 Sostituisci CODE con il codice che trovi nell'attributo `tabellone`.
 

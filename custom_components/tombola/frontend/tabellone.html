@@ -27,18 +27,26 @@ main>div:last-child>section{min-height:0;overflow:auto}
 #codes{flex-direction:column;align-items:center;gap:1vh}#codes figure{margin:0;font-size:1.8vh;font-size:min(1.8vh,1.2vw)}#codes img{width:31vh;width:min(31vh,14vw)}#players{font-size:2vh;font-size:min(2vh,1.2vw)}}
 #controls{display:flex;justify-content:center;flex-wrap:wrap;margin-top:8px}#controls[hidden]{display:none}
 #controls button{font:inherit;font-weight:700;margin:4px;padding:10px 18px;border:0;border-radius:14px;background:#1f4f37;color:#fff;touch-action:manipulation;-webkit-appearance:none}
-#controls button.main{background:#f5c542;color:#3a0a10}#controls button.on{background:#c0182f}#controls button:disabled{opacity:.5}#controls span{align-self:center;margin:0 6px;color:#f5c542;font-weight:800}
-@media(orientation:landscape) and (min-width:560px){#controls{flex:none;margin-top:1vh}#controls button{margin:0 .5vw;padding:1.2vh 1.6vw;font-size:2.6vh}}
+#controls select{-webkit-appearance:none;appearance:none;text-align:center;font:inherit;font-weight:700;margin:4px;padding:8px;border:0;border-radius:14px;background:#1f4f37;color:#fff}#controls button.main{background:#f5c542;color:#3a0a10}#controls button.on{background:#c0182f}#controls button:disabled{opacity:.5}#controls span{align-self:center;margin:0 6px;color:#f5c542;font-weight:800}
+@media(orientation:landscape) and (min-width:560px){#controls{flex:none;margin-top:1vh}#controls button,#controls select{margin:.3vh .3vw;padding:1vh .9vw;font-size:2.4vh}}
+#players div{display:inline-block;margin:3px;padding:6px 10px;border-radius:10px;background:#ffffff18;font-weight:700}#players div.won{background:#f5c542;color:#222}#players small{display:block;font-weight:400;text-transform:capitalize}
+#win{position:fixed;top:0;left:0;width:100%;height:100%;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9}#win[hidden]{display:none}
+#win>div{background:#c0182f;border:6px solid #f5c542;border-radius:24px;padding:4vh 6vw;max-width:90vw;animation:pop .7s ease-out}#win .cup{font-size:14vh}#winname{font-size:8vh;font-weight:900}#winprize{font-size:6vh;color:#f5c542;font-weight:800;text-transform:uppercase}
+@media(orientation:landscape) and (min-width:560px){
+#side{display:flex;flex-direction:column;min-height:0}#side>section:first-child{flex:none;margin-bottom:1vh}#people{flex:1;min-height:0;overflow:auto}
+#side #codes{gap:.5vh}#side #codes img{width:23vh;width:min(23vh,14vw)}#players div{margin:.3vh;padding:.5vh .6vw;font-size:2vh;font-size:min(2vh,1.3vw)}}
 </style></head><body>
 <h1>🎄 Tombola 🎄</h1><main>
 <div><section><div id="ball" class="idle">🎄</div><div id="meaning">Pronti? Si comincia!</div><div id="info"></div></section>
 <section><h3>Ultimi usciti</h3><div id="recent"></div></section>
 <section><h3>Premi</h3><div id="prizes"></div></section></div>
 <div><section><div id="board"></div></section>
-<section><h3>Inquadra per giocare</h3><div id="codes"><figure><img id="qr" alt="QR Wi-Fi"><figcaption>📶 Con il Wi-Fi di casa</figcaption></figure><figure id="wan" hidden><img id="qrwan" alt="QR dati mobili"><figcaption>📱 Con i dati del telefono (4G/5G)</figcaption></figure></div><p id="players"></p></section></div>
-</main><nav id="controls" hidden>
+<div id="side"><section><h3>Inquadra per giocare</h3><div id="codes"><figure><img id="qr" alt="QR Wi-Fi"><figcaption>📶 Con il Wi-Fi di casa</figcaption></figure><figure id="wan" hidden><img id="qrwan" alt="QR dati mobili"><figcaption>📱 Con i dati del telefono (4G/5G)</figcaption></figure></div></section>
+<section id="people"><h3 id="count">Giocatori</h3><div id="players"></div></section></div></div>
+</main><div id="win" hidden><div><div class="cup">🏆</div><div id="winname"></div><div id="winprize"></div></div></div><nav id="controls" hidden>
 <button class="main" data-cmd="draw">🎲 Estrai</button><button data-cmd="repeat">🔁 Ripeti</button><button data-cmd="auto" id="auto">▶ Automatica</button>
 <button data-cmd="faster">−</button><span id="interval"></span><button data-cmd="slower">+</button>
+<button data-cmd="auto_wins" id="wins"></button><select id="version" aria-label="Versione"><option value="classica">Classica</option><option value="divertente">Divertente</option><option value="assurda">Assurda</option></select>
 <button data-cmd="new_game" data-ask="Iniziare una nuova partita?">♻ Nuova partita</button><button data-cmd="remove_players" data-ask="Rimuovere tutti i giocatori?">👥 Rimuovi giocatori</button>
 </nav><script>
 const $=i=>document.getElementById(i),params=new URLSearchParams(location.search),code=params.get("c")||"",key=params.get("k")||"";
@@ -47,10 +55,13 @@ const cells=Array.from({length:90},(_,i)=>el("div",i+1));$("board").append(...ce
 $("qr").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"lan"});
 const PRIZES=[[2,"ambo"],[3,"terno"],[4,"quaterna"],[5,"cinquina"],[15,"tombola"]];
 const fill=(box,items)=>{box.textContent="";items.forEach(i=>box.appendChild(i))};
-let shown=null;
+let shown=null,seen=null,timer=null;
+function celebrate(p){$("winname").textContent=p.winners.join(", ");$("winprize").textContent=(p.winners.length>1?"hanno":"ha")+" fatto "+p.label+"!";
+ $("win").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("win").hidden=true,8000)}
+$("win").onclick=()=>$("win").hidden=true;
 function render(s){
  $("controls").hidden=!s.admin;
- if(s.admin){$("auto").className=s.admin.auto?"on":"";$("auto").textContent=s.admin.auto?"⏸ Pausa":"▶ Automatica";$("interval").textContent=s.admin.interval+" s"}
+ if(s.admin){$("auto").className=s.admin.auto?"on":"";$("auto").textContent=s.admin.auto?"⏸ Pausa":"▶ Automatica";$("interval").textContent=s.admin.interval+" s";$("wins").textContent=s.admin.auto_wins?"🔔 Vincite: sì":"🔕 Vincite: no";if(document.activeElement!==$("version"))$("version").value=s.admin.version}
  if(s.remote&&$("wan").hidden)$("qrwan").src="/api/tombola/qr?"+new URLSearchParams({c:code,n:"wan"});$("wan").hidden=!s.remote;
  const last=s.drawn.length?s.drawn[s.drawn.length-1]:null,key=s.round+":"+s.drawn.length;
  if(key!==shown){const b=$("ball");b.textContent=last===null?"🎄":last;b.className=last===null?"idle":"";if(last!==null){void b.offsetWidth;b.className="pop"}shown=key}
@@ -61,12 +72,19 @@ function render(s){
  const top=s.prizes.length?s.prizes[s.prizes.length-1].level:0,next=PRIZES.find(p=>p[0]>top);
  fill($("prizes"),PRIZES.map(([level,label])=>{const w=s.prizes.find(p=>p.level===level);
   return el("div",w?"🏆 "+label+": "+w.winners.join(", "):label,w?"won":next&&next[0]===level?"next":"")}));
- $("players").textContent=s.players.length?"Giocatori ("+s.players.length+"): "+s.players.join(", "):""}
+ $("count").textContent="Giocatori ("+s.players.length+")";
+ fill($("players"),s.players.map(n=>{const won=s.prizes.filter(p=>p.winners.indexOf(n)>=0).map(p=>p.label),d=el("div",n,won.length?"won":"");
+  if(won.length)d.appendChild(el("small","🏆 "+won.join(", ")));return d}));
+ // Celebrate only wins that happen while the page is open.
+ const wins=s.round+":"+s.prizes.map(p=>p.level+"-"+p.winners.length).join();
+ if(seen!==null&&wins!==seen){if(s.prizes.length)celebrate(s.prizes[s.prizes.length-1]);else $("win").hidden=true}seen=wins}
 async function refresh(){try{const r=await fetch("/api/tombola/state?"+new URLSearchParams({c:code,k:key}));
  if(!r.ok){$("meaning").textContent=r.status===403?await r.text():"Gioco non disponibile";return}render(await r.json())}catch(e){$("meaning").textContent="Collegamento perso, riprovo…"}}
 Array.from($("controls").querySelectorAll("button")).forEach(b=>b.onclick=async()=>{
  if(b.dataset.ask&&!confirm(b.dataset.ask))return;b.disabled=true;
  try{const r=await fetch("/api/tombola/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,k:key,cmd:b.dataset.cmd})});
   if(!r.ok){let d={};try{d=await r.json()}catch(e){}alert(d.message||"Comando non riuscito")}await refresh()}catch(e){alert("Collegamento perso")}b.disabled=false});
+$("version").onchange=async()=>{const v=$("version");v.blur();
+ try{await fetch("/api/tombola/control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:code,k:key,cmd:"version:"+v.value})});await refresh()}catch(e){alert("Collegamento perso")}};
 (async function loop(){await refresh();setTimeout(loop,1500)})();
 </script></body></html>

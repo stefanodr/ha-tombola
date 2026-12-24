@@ -129,15 +129,38 @@ class Game:
         else:
             marks.append(number)
 
-    def claim(self, token: str) -> dict[str, Any]:
-        """Check a declared win against the drawn numbers (not the marks)."""
-        player = self.player(token)
+    def _best(self, player: dict[str, Any]) -> int:
+        """Highest result of a player's cards with the drawn numbers."""
         drawn = set(self.drawn)
         best = 0
         for card in player["cards"]:
             hits = [sum(n in drawn for n in row if n) for row in card]
             best = max(best, 15 if sum(hits) == 15 else max(hits))
+        return best
+
+    def check_wins(self) -> dict[str, Any] | None:
+        """Award the new prize reached with the last number, ties included."""
+        top = self.prizes[-1]["level"] if self.prizes else 1
+        scores = {p["name"]: self._best(p) for p in self.players.values()}
+        best = max(scores.values(), default=0)
+        if best < 2 or best <= top:
+            return None
+        prize = {
+            "level": best,
+            "draw": len(self.drawn),
+            "winners": [name for name, score in scores.items() if score == best],
+        }
+        self.prizes.append(prize)
+        return prize
+
+    def claim(self, token: str) -> dict[str, Any]:
+        """Check a declared win against the drawn numbers (not the marks)."""
+        player = self.player(token)
+        drawn = set(self.drawn)
+        best = self._best(player)
         last = self.prizes[-1] if self.prizes else None
+        if last and player["name"] in last["winners"] and best == last["level"]:
+            raise GameError(f"Il tuo {LEVELS[best]} è già segnato!")
         # Ties: the same prize can be shared until the next number is drawn.
         if last and last["draw"] == len(drawn) and best >= last["level"]:
             if player["name"] not in last["winners"] and best == last["level"]:

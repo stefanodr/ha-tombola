@@ -59,6 +59,7 @@ async def test_integration(hass, hass_client_no_auth, hass_storage):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     manager = entry.runtime_data
+    manager.auto_wins = False
     code = manager.game.code
     client = await hass_client_no_auth()
 
@@ -138,6 +139,22 @@ async def test_integration(hass, hass_client_no_auth, hass_storage):
     assert await press("nope") == 409
     assert await press("new_game") == 200 and not manager.game.drawn
     assert key in manager.control_url() and key not in manager.url("gioca")
+
+    # Versions and automatic wins, with a tie.
+    await hass.services.async_call("select", "select_option", {"entity_id": "select.tombola_versione", "option": "assurda"}, blocking=True)
+    assert manager.smorfia[1] == "un unicorno in tangenziale"
+    assert await press("version:classica") == 200 and manager.smorfia[1] == "l'Italia"
+    assert await press("version:boh") == 409
+    manager.game.players = {}
+    anna = manager.game.join("Anna", 1)
+    row = [n for n in manager.game.players[anna]["cards"][0][0] if n]
+    manager.game.players["x"] = {**manager.game.players[anna], "name": "Bruno"}
+    manager.auto_wins = True
+    manager.game.drawn = [n for n in range(1, 91) if n not in row[1:]]
+    speak.clear()
+    await hass.services.async_call("tombola", "draw", {}, blocking=True)
+    assert manager.game.prizes[-1]["winners"] == ["Anna", "Bruno"]
+    assert "Anna e Bruno hanno fatto" in speak[-1].data["message"]
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == "form"

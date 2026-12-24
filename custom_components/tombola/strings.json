@@ -45,6 +45,9 @@
     "switch": {
       "automatica": {
         "name": "Automatic draw"
+      },
+      "segnala_vincite": {
+        "name": "Detect wins"
       }
     },
     "number": {
@@ -58,6 +61,16 @@
       },
       "ultimo_premio": {
         "name": "Last prize"
+      }
+    },
+    "select": {
+      "versione": {
+        "name": "Meanings version",
+        "state": {
+          "classica": "Classic",
+          "divertente": "Funny",
+          "assurda": "Absurd"
+        }
       }
     }
   },

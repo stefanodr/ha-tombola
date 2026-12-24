@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+### English
+- Board page: dedicated player list with the prizes won by each one, and a large on-screen alert for every win.
+- Wins are detected and announced automatically (can be turned off with "Detect wins").
+- New meaning versions: Funny and Absurd, besides the Classic one.
+
+### Italiano
+- Tabellone: elenco dei giocatori in un riquadro dedicato con i premi vinti da ciascuno, e avviso a tutto schermo a ogni vincita.
+- Vincite riconosciute e annunciate in automatico (disattivabile con "Segnala vincite").
+- Nuove versioni dei significati: Divertente e Assurda, oltre alla Classica.
+
 ## 1.3.0
 ### English
 - Control link (`regia` attribute): the board with all game buttons in any browser at home, without opening Home Assistant.

@@ -24,6 +24,9 @@ Enable "Allow playing away from home": the board shows a second QR code using yo
 ## Control page
 The `regia` attribute of `sensor.tombola_ultimo_numero` opens the board with the game buttons. It works only on the local network. Do not share it with players.
 
+## Versions and wins
+`select.tombola_versione` chooses Classic, Funny or Absurd meanings. With `switch.tombola_segnala_vincite` on, wins are announced automatically.
+
 ## Dashboard
 Replace CODE with the code found in the `tabellone` attribute.
 

@@ -28,7 +28,7 @@ from .const import (
     SMORFIA_FILE,
 )
 from .game import LEVELS, Game, GameError
-from .smorfia import SMORFIA
+from .smorfia import DEFAULT_VERSION, SMORFIA, VERSIONS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -65,7 +65,22 @@ class TombolaManager:
         self._auto_task: asyncio.Task | None = None
         self.interval: int = DEFAULT_INTERVAL
         self.game = Game()
-        self.smorfia: dict[int, str] = dict(SMORFIA)
+        self.version: str = DEFAULT_VERSION
+        self.auto_wins: bool = True
+        self._classic: dict[int, str] = dict(SMORFIA)
+
+    @property
+    def smorfia(self) -> dict[int, str]:
+        """Meanings of the version in use (the custom file edits the classic one)."""
+        if self.version == DEFAULT_VERSION:
+            return self._classic
+        return VERSIONS[self.version]
+
+    async def async_set_version(self, version: str) -> None:
+        if version not in VERSIONS:
+            raise HomeAssistantError("Versione sconosciuta")
+        self.version = version
+        await self.async_changed()
 
     @property
     def options(self) -> dict[str, Any]:
@@ -75,14 +90,22 @@ class TombolaManager:
         data = await self._store.async_load() or {}
         self.game = Game(data.get("game"))
         self.interval = data.get("interval", DEFAULT_INTERVAL)
-        self.smorfia = await self.hass.async_add_executor_job(
+        version = data.get("version", DEFAULT_VERSION)
+        self.version = version if version in VERSIONS else DEFAULT_VERSION
+        self.auto_wins = data.get("auto_wins", True)
+        self._classic = await self.hass.async_add_executor_job(
             _load_smorfia, self.hass.config.path(SMORFIA_FILE)
         )
         await self.async_changed()
 
     async def async_changed(self) -> None:
         await self._store.async_save(
-            {"game": self.game.as_dict(), "interval": self.interval}
+            {
+                "game": self.game.as_dict(),
+                "interval": self.interval,
+                "version": self.version,
+                "auto_wins": self.auto_wins,
+            }
         )
         for listener in list(self._listeners):
             listener()
@@ -130,6 +153,11 @@ class TombolaManager:
                 self.async_stop_auto()
             else:
                 await self.async_start_auto()
+        elif command.startswith("version:"):
+            await self.async_set_version(command.partition(":")[2])
+        elif command == "auto_wins":
+            self.auto_wins = not self.auto_wins
+            await self.async_changed()
         elif command in ("faster", "slower"):
             step = -1 if command == "faster" else 1
             self.interval = min(max(self.interval + step, 5), 60)
@@ -174,8 +202,16 @@ class TombolaManager:
             number = self.game.draw()
         except GameError as err:
             raise HomeAssistantError(str(err)) from err
+        phrase = self.phrase(number)
+        win = self.game.check_wins() if self.auto_wins else None
+        if win:
+            self.async_stop_auto()
         await self.async_changed()
-        await self.async_say(self.phrase(number))
+        await self.async_say(phrase)
+        if win:
+            names = " e ".join(win["winners"])
+            verb = "hanno" if len(win["winners"]) > 1 else "ha"
+            await self.async_say(f"{names} {verb} fatto {LEVELS[win['level']]}!")
 
     async def async_repeat(self) -> None:
         if self.game.drawn:
