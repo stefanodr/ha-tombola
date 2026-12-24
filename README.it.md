@@ -11,7 +11,8 @@ La tombola di Natale in Home Assistant: i numeri vengono estratti e annunciati s
 - Vincite (ambo, terno, quaterna, cinquina, tombola) riconosciute, annunciate e mostrate a schermo
 - Tabellone a tutto schermo con numero animato, ultimi usciti, premi, elenco giocatori e QR code
 - Audio sul telefono di ogni giocatore, avatar facoltativi
-- Montepremi in euro diviso tra i cinque premi
+- Puntata a cartella e montepremi in euro diviso tra i cinque premi
+- Classifica finale dopo la tombola: giocatore, vincita e importo
 - Pagina di regia per gestire la partita da qualsiasi browser di casa
 - QR code per il Wi-Fi di casa e per i dati mobili (Nabu Casa o indirizzo esterno)
 
@@ -26,15 +27,21 @@ La tombola di Natale in Home Assistant: i numeri vengono estratti e annunciati s
 3. Premi **Estrai** o attiva l'estrazione automatica.
 4. Dopo una vincita l'estrazione automatica riparte da sola dopo 10 secondi.
 
-Il vincitore ha 4 secondi per premere "Ho vinto!" prima che il gioco annunci la vincita.
-
-**Audio:** il pulsante "Audio" nella pagina delle cartelle legge numeri e vincite con la voce del telefono. Lo schermo deve restare acceso.
-
-**Montepremi:** si imposta dalla pagina di regia o con `number.tombola_montepremi` (da 2,50 € in su, 0 per toglierlo). I premi più alti non sono mai più piccoli; quelli non assegnati vanno alla tombola.
-
-Con **Segnala vincite** acceso (di default) non serve fare nulla: il vincitore viene annunciato. Se è spento, il giocatore preme "Ho vinto!" e il gioco controlla le sue cartelle.
+Con **Segnala vincite** acceso (di default) il gioco aspetta 6 secondi, per dare al vincitore il tempo di premere "Ho vinto!", poi lo annuncia lui. Se è spento, il giocatore preme "Ho vinto!" e il gioco controlla le sue cartelle.
 
 Un giocatore esce con "Esci". "Rimuovi giocatori" libera tutti i nomi. "Nuova partita" mantiene i giocatori e distribuisce nuove cartelle.
+
+## Montepremi
+- **Puntata:** ogni cartella costa 0,50 € (`number.tombola_puntata`; 0 per giocare senza soldi).
+- **Totale:** è la somma delle cartelle in gioco, oppure la cifra fissa di `number.tombola_montepremi` (0 = automatico).
+- **Divisione:** a scaglioni di 50 centesimi, con la quota più alta alla tombola. Sotto i 2,50 € sono pagati solo i premi più alti.
+- **Premi non assegnati:** vanno alla tombola. In caso di pari merito il premio si divide.
+- **Quando si cambia:** solo prima della prima estrazione. Con soldi in gioco non si entra a partita iniziata.
+
+Puntata e montepremi si impostano anche dalla pagina di regia. Il gioco fa solo i conti: i soldi si scambiano tra i giocatori.
+
+## Audio e avatar
+Il pulsante **Audio** in fondo alla pagina delle cartelle fa leggere numeri e vincite al telefono, con la sua voce e a schermo acceso. All'ingresso si può scegliere un avatar, mostrato sul tabellone.
 
 ## Pagina di regia
 L'attributo `regia` di `sensor.tombola_ultimo_numero` apre il tabellone con tutti i comandi, compresa la versione dei significati. Funziona solo dalla rete locale. **Non condividerlo con i giocatori.**
@@ -58,17 +65,13 @@ Se un link toccato dentro Home Assistant non si apre, inquadra il QR o incollalo
 | `switch.tombola_automatica` | Estrazione automatica |
 | `switch.tombola_segnala_vincite` | Segnala vincite |
 | `number.tombola_intervallo` | Secondi tra le estrazioni |
-| `number.tombola_montepremi` | Montepremi in euro |
+| `number.tombola_puntata` | Puntata a cartella in euro |
+| `number.tombola_montepremi` | Montepremi fisso in euro (0 = automatico) |
 | `select.tombola_versione` | `classica`, `divertente`, `assurda` |
 | `sensor.tombola_ultimo_numero` | Ultimo numero; link alle pagine |
 | `sensor.tombola_ultimo_premio` | Ultimo premio e vincitori |
 
 Azioni: `tombola.draw`, `tombola.repeat`, `tombola.new_game`, `tombola.remove_players`, `tombola.remove_player` (campo `name`).
-
-## Montepremi e audio
-Ogni cartella costa 0,50 € (`number.tombola_puntata`, 0 per giocare senza soldi). Il montepremi è il totale delle cartelle, oppure la cifra fissa di `number.tombola_montepremi` (0 = automatico). Viene diviso tra i premi a scaglioni di 50 centesimi; i premi non assegnati vanno alla tombola. Si cambia solo prima della prima estrazione, e con soldi in gioco non si entra a partita iniziata.
-
-Il pulsante **Audio** sulla pagina delle cartelle fa leggere numeri e vincite al telefono con la sua voce, a schermo acceso.
 
 ## Dashboard
 Sostituisci CODE con il codice che trovi nell'attributo `tabellone`. Usa una vista di tipo *Pannello* per dare al tabellone tutta la larghezza.
@@ -87,6 +90,8 @@ cards:
       - number.tombola_intervallo
       - switch.tombola_segnala_vincite
       - select.tombola_versione
+      - number.tombola_puntata
+      - number.tombola_montepremi
       - button.tombola_nuova_partita
       - button.tombola_rimuovi_giocatori
       - sensor.tombola_ultimo_premio
