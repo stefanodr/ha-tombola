@@ -2,7 +2,16 @@
 
 [Italiano](README.it.md)
 
-The Italian Christmas game: numbers are drawn and announced on a speaker (in Italian, with their traditional meaning), players use their phones as cards, a board page shows the game and the QR code to join.
+The Italian Christmas game in Home Assistant: numbers are drawn and announced on a speaker, players use their phones as cards and a festive board shows the game. Announcements and player pages are in Italian.
+
+## Features
+- Random draw, manual or automatic (5-60 seconds)
+- Voice announcements with the meaning of each number, in three versions: **Classic**, **Funny** and **Absurd**
+- 1 to 6 cards per player on any phone, no app and no account
+- Wins (ambo, terno, quaterna, cinquina, tombola) detected, announced and shown on screen
+- Full-screen board with animated number, latest numbers, prizes, player list and QR codes
+- Control page to run the game from any browser at home
+- QR codes for home Wi-Fi and for mobile data (Nabu Casa or external address)
 
 ## Installation
 1. Open HACS (Marketplace), search for **Tombola**, download it and restart Home Assistant.
@@ -10,45 +19,67 @@ The Italian Christmas game: numbers are drawn and announced on a speaker (in Ita
 3. Settings → Devices & services → Add integration → **Tombola**. Choose the speaker and a text-to-speech engine.
 
 ## Playing
-- The full board and card links (with the game code) are the `tabellone` and `cartelle` attributes of `sensor.tombola_ultimo_numero`.
-- Players scan the QR code on the board, type a name, choose 1-6 cards and tap the numbers.
-- "Ho vinto!" checks the win against the drawn numbers, announces it and pauses the automatic draw.
-- Actions: `tombola.draw`, `tombola.repeat`, `tombola.new_game`, `tombola.remove_players`, `tombola.remove_player` (name).
-- Players leave with "Esci"; `button.tombola_rimuovi_giocatori` removes everyone.
+1. Open the board: its link is the `tabellone` attribute of `sensor.tombola_ultimo_numero`.
+2. Players scan the QR code, type a name, choose their cards and tap the numbers that come out.
+3. Press **Draw** or turn on the automatic draw.
+4. Each win pauses the automatic draw.
+
+With **Detect wins** on (default) you do not need to do anything: the winner is announced. With it off, players press "Ho vinto!" and the game checks their cards.
+
+A player leaves with "Esci". "Remove players" frees every name. "New game" keeps the players and deals new cards.
+
+## Control page
+The `regia` attribute of `sensor.tombola_ultimo_numero` opens the board with all the controls, including the meanings version. It works only on the local network. **Do not share it with players.**
+
+## Mobile data
+To let players use 4G/5G, open the integration options and enable **Allow playing away from home**. The board shows a second QR code using your Nabu Casa remote address or external URL. Turn the option off after the game.
+
+## Board on a tablet or TV
+- **Tablet or PC:** open the board link in a browser, in landscape.
+- **TV:** open the link in the TV browser. If you use an integration that can open a URL on your TV (for example `samstream.open_url`), you can add a button for it.
 
 If a link does not open when tapped inside Home Assistant, scan the QR code or paste the link in the browser.
 
-## Mobile data
-Enable "Allow playing away from home": the board shows a second QR code using your Nabu Casa or external address.
+## Entities
+| Entity | Purpose |
+|---|---|
+| `button.tombola_estrai` | Draw a number |
+| `button.tombola_ripeti` | Repeat the last number |
+| `button.tombola_nuova_partita` | New game |
+| `button.tombola_rimuovi_giocatori` | Remove all players |
+| `switch.tombola_automatica` | Automatic draw |
+| `switch.tombola_segnala_vincite` | Detect wins |
+| `number.tombola_intervallo` | Seconds between draws |
+| `select.tombola_versione` | `classica`, `divertente`, `assurda` |
+| `sensor.tombola_ultimo_numero` | Last number; links to the pages |
+| `sensor.tombola_ultimo_premio` | Last prize and winners |
 
-## Control page
-The `regia` attribute of `sensor.tombola_ultimo_numero` opens the board with the game buttons. It works only on the local network. Do not share it with players.
-
-## Versions and wins
-`select.tombola_versione` chooses Classic, Funny or Absurd meanings. With `switch.tombola_segnala_vincite` on, wins are announced automatically.
+Actions: `tombola.draw`, `tombola.repeat`, `tombola.new_game`, `tombola.remove_players`, `tombola.remove_player` (field `name`).
 
 ## Dashboard
-Replace CODE with the code found in the `tabellone` attribute.
+Replace CODE with the code found in the `tabellone` attribute. Use a view of type *Panel* to give the board the whole width.
 
 ```yaml
 type: vertical-stack
 cards:
+  - type: iframe
+    url: /tombola/tabellone?c=CODE
+    aspect_ratio: 48%
   - type: entities
     entities:
-      - sensor.tombola_ultimo_numero
       - button.tombola_estrai
       - button.tombola_ripeti
       - switch.tombola_automatica
       - number.tombola_intervallo
-      - sensor.tombola_ultimo_premio
+      - switch.tombola_segnala_vincite
+      - select.tombola_versione
       - button.tombola_nuova_partita
-  - type: iframe
-    url: /tombola/tabellone?c=CODE
-    aspect_ratio: 150%
+      - button.tombola_rimuovi_giocatori
+      - sensor.tombola_ultimo_premio
 ```
 
 ## Custom meanings
-Create `/config/tombola_smorfia.json`, for example `{"77": "i diavoletti"}`, then reload the integration.
+Create `/config/tombola_smorfia.json`, for example `{"77": "i diavoletti"}`, then reload the integration. It changes the Classic version.
 
 ## Security
-The player pages need no login and are protected by the game code. By default only devices on the local network can use them. The option "Allow playing away from home" removes this limit; do not share the link publicly.
+Player pages need no login and are protected by the game code, which stays the same between games. By default only devices on the local network can use them. With "Allow playing away from home" anyone with the link can join: do not publish links or screenshots of the QR codes. The controls have a separate key and always require the local network.
