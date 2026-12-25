@@ -13,6 +13,7 @@ The Italian Christmas game in Home Assistant: numbers are drawn and announced on
 - Audio on each player's phone, optional avatars
 - Price per card and prize pool in euros split between the five prizes
 - Final ranking after the tombola: player, win and amount
+- Optional house rule: consecutive numbers only
 - Control page to run the game from any browser at home
 - QR codes for home Wi-Fi and for mobile data (Nabu Casa or external address)
 
@@ -30,6 +31,9 @@ The Italian Christmas game in Home Assistant: numbers are drawn and announced on
 With **Detect wins** on (default) the game waits 6 seconds, giving the winner time to press "Ho vinto!", then announces the win itself. With it off, players press "Ho vinto!" and the game checks their cards.
 
 A player leaves with "Esci". "Remove players" frees every name. "New game" keeps the players and deals new cards.
+
+## Consecutive numbers
+By default ambo, terno and quaterna need numbers anywhere on the same row. With `switch.tombola_numeri_consecutivi` on, they must be next to each other on the row (blank cells are skipped). Cinquina and tombola do not change, so the game is not longer: only the smaller prizes come later. Change it before the first draw.
 
 ## Prize pool
 - **Price per card:** 0.50 € by default (`number.tombola_puntata`; 0 to play without money).
@@ -64,6 +68,7 @@ If a link does not open when tapped inside Home Assistant, scan the QR code or p
 | `button.tombola_rimuovi_giocatori` | Remove all players |
 | `switch.tombola_automatica` | Automatic draw |
 | `switch.tombola_segnala_vincite` | Detect wins |
+| `switch.tombola_numeri_consecutivi` | Consecutive numbers only |
 | `number.tombola_intervallo` | Seconds between draws |
 | `number.tombola_puntata` | Price per card in euros |
 | `number.tombola_montepremi` | Fixed prize pool in euros (0 = automatic) |

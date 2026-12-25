@@ -13,6 +13,7 @@ La tombola di Natale in Home Assistant: i numeri vengono estratti e annunciati s
 - Audio sul telefono di ogni giocatore, avatar facoltativi
 - Puntata a cartella e montepremi in euro diviso tra i cinque premi
 - Classifica finale dopo la tombola: giocatore, vincita e importo
+- Regola facoltativa: solo numeri consecutivi
 - Pagina di regia per gestire la partita da qualsiasi browser di casa
 - QR code per il Wi-Fi di casa e per i dati mobili (Nabu Casa o indirizzo esterno)
 
@@ -30,6 +31,9 @@ La tombola di Natale in Home Assistant: i numeri vengono estratti e annunciati s
 Con **Segnala vincite** acceso (di default) il gioco aspetta 6 secondi, per dare al vincitore il tempo di premere "Ho vinto!", poi lo annuncia lui. Se è spento, il giocatore preme "Ho vinto!" e il gioco controlla le sue cartelle.
 
 Un giocatore esce con "Esci". "Rimuovi giocatori" libera tutti i nomi. "Nuova partita" mantiene i giocatori e distribuisce nuove cartelle.
+
+## Numeri consecutivi
+Di norma per ambo, terno e quaterna bastano numeri in qualsiasi posizione della stessa riga. Con `switch.tombola_numeri_consecutivi` acceso devono essere vicini nella riga (le caselle vuote si saltano). Cinquina e tombola non cambiano, quindi la partita non dura di più: arrivano solo più tardi i premi minori. Si cambia prima della prima estrazione.
 
 ## Montepremi
 - **Puntata:** ogni cartella costa 0,50 € (`number.tombola_puntata`; 0 per giocare senza soldi).
@@ -64,6 +68,7 @@ Se un link toccato dentro Home Assistant non si apre, inquadra il QR o incollalo
 | `button.tombola_rimuovi_giocatori` | Rimuove tutti i giocatori |
 | `switch.tombola_automatica` | Estrazione automatica |
 | `switch.tombola_segnala_vincite` | Segnala vincite |
+| `switch.tombola_numeri_consecutivi` | Solo numeri consecutivi |
 | `number.tombola_intervallo` | Secondi tra le estrazioni |
 | `number.tombola_puntata` | Puntata a cartella in euro |
 | `number.tombola_montepremi` | Montepremi fisso in euro (0 = automatico) |

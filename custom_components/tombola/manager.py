@@ -222,6 +222,13 @@ class TombolaManager:
             raise HomeAssistantError(str(err)) from err
         await self.async_changed()
 
+    async def async_set_consecutive(self, enabled: bool) -> None:
+        try:
+            self.game.set_consecutive(enabled)
+        except GameError as err:
+            raise HomeAssistantError(str(err)) from err
+        await self.async_changed()
+
     async def async_draw(self) -> None:
         async with self._draw_lock:
             try:

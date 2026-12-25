@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+### English
+- New "Consecutive numbers" switch: ambo, terno and quaterna only with neighbouring numbers on a row (off by default).
+
+### Italiano
+- Nuovo interruttore "Numeri consecutivi": ambo, terno e quaterna solo con numeri vicini nella riga (spento di default).
+
 ## 1.5.0
 ### English
 - Audio on each player's phone (phone's own voice), switched on and off from the card page.

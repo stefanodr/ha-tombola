@@ -48,6 +48,9 @@
       },
       "segnala_vincite": {
         "name": "Segnala vincite"
+      },
+      "numeri_consecutivi": {
+        "name": "Numeri consecutivi"
       }
     },
     "number": {

@@ -106,6 +106,8 @@ class Game:
         self.pool: int = data.get("pool", 0)  # fixed by the host, 0 = from cards
         self.stake: int = data.get("stake", 1)  # price of one card
         self.locked: int = data.get("locked", 0)  # pool frozen at the first draw
+        # House rule: ambo to quaterna only with neighbouring numbers of a row.
+        self.consecutive: bool = data.get("consecutive", False)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -118,6 +120,7 @@ class Game:
             "pool": self.pool,
             "stake": self.stake,
             "locked": self.locked,
+            "consecutive": self.consecutive,
         }
 
     @property
@@ -166,6 +169,10 @@ class Game:
             raise GameError("La puntata va da 0 a 50 euro a cartella")
         self._check_not_started()
         self.stake = units
+
+    def set_consecutive(self, enabled: bool) -> None:
+        self._check_not_started()
+        self.consecutive = enabled
 
     def amounts(self) -> dict[int, int]:
         # After the tombola the figures of that game stay on screen.
@@ -273,8 +280,16 @@ class Game:
         drawn = set(self.drawn)
         best = 0
         for card in player["cards"]:
-            hits = [sum(n in drawn for n in row if n) for row in card]
-            best = max(best, 15 if sum(hits) == 15 else max(hits))
+            hits, lines = 0, []
+            for row in card:
+                run = longest = total = 0
+                for number in filter(None, row):  # blank cells do not count
+                    run = run + 1 if number in drawn else 0
+                    longest = max(longest, run)
+                    total += number in drawn
+                hits += total
+                lines.append(longest if self.consecutive else total)
+            best = max(best, 15 if hits == 15 else max(lines))
         return best
 
     def check_wins(self) -> dict[str, Any] | None:

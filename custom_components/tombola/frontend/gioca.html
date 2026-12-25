@@ -10,7 +10,7 @@ input,select,button{font:inherit;padding:12px;border-radius:10px;border:0;margin
 <form id="join" hidden><h1>🎄 Tombola</h1><input id="name" maxlength="20" placeholder="Il tuo nome" required><br>
 <div>Scegli un avatar (facoltativo)</div><div id="avatars"></div>
 <label>Cartelle <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><div id="cost"></div><button>Gioca</button></form>
-<main id="game" hidden><div id="last">–</div><div id="meaning"></div><div id="prize"></div><div id="cards"></div>
+<main id="game" hidden><div id="last">–</div><div id="meaning"></div><div id="prize"></div><div id="rule"></div><div id="cards"></div>
 <div id="bar"><button id="claim">🔔 Ho vinto!</button><button id="audio" class="off">🔇 Audio</button><button id="leave">Esci</button></div></main><p id="msg"></p>
 <script>
 const $=i=>document.getElementById(i),code=new URLSearchParams(location.search).get("c")||"";
@@ -32,6 +32,7 @@ function cost(){$("cost").textContent=stake?$("count").value+" cartelle × "+sta
 $("count").onchange=cost;
 function render(s){stake=s.stake||"";cost();$("join").hidden=!!s.me;$("game").hidden=!s.me;if(!s.me){heardDraw=heardWins=null;return}
  listen(s);
+ $("rule").textContent=s.consecutive?"🔗 Ambo, terno e quaterna: solo numeri consecutivi sulla riga":"";
  $("last").textContent=s.drawn[s.drawn.length-1]??"–";$("meaning").textContent=s.meaning;
  const p=s.prizes[s.prizes.length-1];$("prize").textContent=p?"🏆 "+p.label+": "+p.winners.join(", ")+(p.money?" · "+p.money:""):"";
  const key=JSON.stringify([s.me.cards,s.me.marks]);if(key===shown)return;shown=key;

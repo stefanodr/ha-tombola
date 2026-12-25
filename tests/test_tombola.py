@@ -236,3 +236,22 @@ async def test_integration(hass, hass_client_no_auth, hass_storage, monkeypatch)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == "form"
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+def test_consecutive():
+    game = Game()
+    token = game.join("Anna", 1)
+    row = [n for n in game.players[token]["cards"][0][0] if n]
+    game.drawn = [row[0], row[2]]
+    assert game._best(game.players[token]) == 2
+    with pytest.raises(GameError):
+        game.set_consecutive(True)
+    game.drawn = []
+    game.set_consecutive(True)
+    assert Game(game.as_dict()).consecutive
+    game.drawn = [row[0], row[2]]
+    assert game._best(game.players[token]) < 2
+    game.drawn = [row[0], row[2], row[3]]
+    assert game._best(game.players[token]) == 2
+    game.drawn = row
+    assert game._best(game.players[token]) == 5

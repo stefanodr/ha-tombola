@@ -110,6 +110,7 @@ class ApiView(HomeAssistantView):
             "avatars": {
                 p["name"]: p.get("avatar", "") for p in game.players.values()
             },
+            "consecutive": game.consecutive,
             "phrase": manager.phrase(number) if number else "",
             "players": [p["name"] for p in game.players.values()],
             "finished": game.finished,
